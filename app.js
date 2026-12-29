@@ -69,11 +69,11 @@ function renderHome() {
   stop(); play.hidden = true; home.hidden = false; document.body.style.overflow = '';
   const L = save.lang, n = nextEp(), done = save.done[L], count = Object.keys(done).length;
   home.innerHTML = `<header class="hero stage" style="--d:0;--wall:#f4c60b"><div class="hero-in">
-    <div class="bar"><span id="lt">ฝึกพิมพ์ภาษา</span><div class="tog" role="group" aria-labelledby="lt"><button data-lang="th" aria-pressed="${L === 'th'}">ไทย</button><button data-lang="en" aria-pressed="${L === 'en'}">อังกฤษ</button></div></div>
     <div><h1>พิมพ์<b>ผิด</b><br>ชีวิตเปลี่ยน</h1><p>เจ๊จิกเป็นไก่ ไม่มีนิ้ว ขอยืมสิบนิ้วของคุณมาพิมพ์สัมผัสแทนหน่อย พิมพ์ถูกชีวิตเจ๊รุ่ง พิมพ์ผิดก็รู้กัน</p>
+    <div class="bar"><span id="lt">เลือกบทเรียน</span><div class="tog" role="group" aria-labelledby="lt"><button data-lang="th" aria-pressed="${L === 'th'}">พิมพ์ไทย</button><button data-lang="en" lang="en" aria-pressed="${L === 'en'}">English</button></div></div>
     <div class="start"><button class="btn" id="go">${count ? 'เล่นต่อ' : 'เริ่ม'}ตอนที่ ${n + 1}</button><span class="fj">หรือวางนิ้วชี้บนปุ่มที่มีขีดนูน แล้วกด <kbd id="kf">F</kbd> กับ <kbd id="kj">J</kbd> พร้อมกัน</span></div></div>
     <div class="hero-art">${heroArt()}</div></div></header>
-  <main><h2>ชีวิตเจ๊ ${count ? `(ช่วยไปแล้ว ${count} จาก 9 ตอน)` : 'ทั้ง 9 ตอน'}</h2><p class="sub">แต่ละตอนสอนปุ่มเพิ่มทีละชุด และจบได้สามแบบตามความแม่นของคุณ พิมพ์เป็นอยู่แล้วจะข้ามไปตอนไหนก็ได้</p>
+  <main><h2>${L === 'th' ? 'บทเรียนพิมพ์ไทย' : 'บทเรียนพิมพ์อังกฤษ'} ${count ? `(ช่วยไปแล้ว ${count} จาก 9 ตอน)` : '9 ตอน'}</h2><p class="sub">แต่ละตอนสอนปุ่มเพิ่มทีละชุด และจบได้สามแบบตามความแม่นของคุณ พิมพ์เป็นอยู่แล้วจะข้ามไปตอนไหนก็ได้</p>
   <div class="eps">${EPISODES.map((e, i) => { const r = done[i]; return `<button class="ep ${i === n ? 'next' : ''}" data-ep="${i}"><div class="thumb stage" style="${stageStyle(e, r ? [0.05, 0.5, 0.95][r.g] : 0.25)}">${sceneSVG(e.scene)}<span class="tag ${r ? GRADE[r.g][0] : ''}">${r ? `${GRADE[r.g][1]} ${r.acc}%` : 'ตอนที่ ' + (i + 1)}</span></div>
     <div class="in"><h3>${e.title}</h3><p class="${r ? 'res' : ''}">${r ? e.end[r.g][0] : i === 8 ? 'ใช้ทุกปุ่มที่เรียนมา' : 'ปุ่มใหม่'}</p>${r || i === 8 ? '' : `<div class="keys">${newChars(e).slice(0, 12).map((c) => `<i>${esc(show(c))}</i>`).join('')}</div>`}</div></button>`; }).join('')}</div>
   <div class="extra"><div><h2>ไข่หล่น</h2><p>ไข่ตกจากฟ้า พิมพ์คำบนไข่ให้ทันก่อนกลายเป็นไข่ดาว ใช้เฉพาะปุ่มที่เรียนแล้ว${save.egg[L] ? ` สถิติของคุณคือ ${save.egg[L]} ตัว` : ''}</p><button class="btn alt" id="egg">รับไข่</button></div>
