@@ -8,6 +8,7 @@ function lineBook() {
   if (book) return book;
   const all = { th: [], en: [] };
   EPISODES.forEach((e, i) => ['th', 'en'].forEach((l) => all[l].push(...e[l].lines, ...POOL[i][l].l)));
+  SEASON2.forEach((e) => ['th', 'en'].forEach((l) => all[l].push(...e[l].lines)));
   DAILY.forEach((d) => { all.th.push(...d[3]); all.en.push(...d[4]); });
   const mono = [], special = [];
   Object.values(SPECIALS).forEach((S) => S.chapters.forEach((c) => { all[S.lang].push(...c.lines); special.push(...c.lines); if (S.mono) mono.push(...c.lines); }));
@@ -83,7 +84,8 @@ function openDuel(d) {
 }
 function duelEnd() {
   const G0 = G, { duel: d, e } = G; G.over = true; clearInterval(G.timer); hint(null); $('#line').textContent = ''; $('.say')?.remove(); stats(); fade();
-  if (!d.slow) logRun(G); // symbols would drag the speed chart down store();
+  if (!d.slow) logRun(G); // symbols would drag the speed chart down
+  store();
   const mine = realScore(G) || { lang: d.lang, lines: d.lines, acc: acc(), wpm: 0, tap: false }, me = points(mine.acc, mine.wpm), them = points(d.acc, d.wpm), g = me > them ? 0 : me === them ? 1 : 2, n = esc(d.name);
   const head = [`ชนะ ${d.name} ${me - them} แต้ม`, `เสมอกับ ${d.name}`, `แพ้ ${d.name} ${them - me} แต้ม`][g], body = [`${n} เสียตำแหน่งแล้ว ส่งลิงก์ท้ากลับไปซ้ำเติมได้เลย`, 'กรรมการดูภาพช้าแล้ว แยกไม่ออก ต้องแข่งใหม่', mine.tap && !d.tap ? 'จิ้มจอสู้กับคีย์บอร์ดจริง เจ๊ถือว่าแพ้อย่างมีเกียรติ ไปแก้มือบนคอมได้' : 'เจ๊บอกว่าแป้นลื่น ลองอีกรอบก่อนใครเห็น'][g], tool = (x) => (x ? 'จิ้มจอ' : 'คีย์บอร์ด');
   const row = (label, a, b) => `<tr><td>${label}</td><td>${a}</td><td>${b}</td></tr>`;

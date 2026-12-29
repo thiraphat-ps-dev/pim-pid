@@ -45,11 +45,20 @@ for (const [id, S] of Object.entries(SPECIALS)) {
   const missing = board.filter((k) => !/[a-z0-9]/i.test(k) && !typed.has(k));
   if (missing.length) console.log('note:', S.lang, 'still never taught:', missing.join(' '));
 }
+/* season 2, warm-ups and granny may use the whole board */
+const load = (f, names, pre = '') => new Function(pre + readFileSync(new URL(f, import.meta.url), 'utf8').split(/\/\* -{10} (?:scenes|parts) -{10}/)[0].replace(/^const isNew[\s\S]*/m, '') + `; return { ${names} }`)();
+const { SEASON2 } = load('./season2.js', 'SEASON2'), { WARMUP } = load('./start.js', 'WARMUP'), { NAG } = new Function(readFileSync(new URL('./games.js', import.meta.url), 'utf8').split('function startLoop')[0] + '; return { NAG }')();
+for (const l of ['th', 'en']) {
+  const board = new Set([' ', ...CHARS[l].base.join(''), ...CHARS[l].shift.join('')]), test = (t, w, ok = board) => { const x = [...t].filter((k) => !ok.has(k)); if (x.length) { bad++; console.log(w, l, t, '->', x.join(' ')); } };
+  SEASON2.forEach((e, n) => { [...e[l].words, ...e[l].lines].forEach((t) => test(t, 'season 2.' + (n + 1))); if (e.end.length !== 3) { bad++; console.log('season 2 endings', n); } });
+  NAG[l].forEach((x) => test(x[1], 'granny'));
+  const home = [...CHARS[l].base[2]], order = [3, 6, 2, 7, 1, 8, 0, 9]; WARMUP[l].forEach(([t], k) => test(t, 'warm-up ' + (k + 1), new Set([' ', ...order.slice(0, Math.min(8, (k + 1) * 2)).map((j) => home[j])])));
+}
 /* challenge links name lines by hash, so two lines may not share one */
 const lineHash = new Function(readFileSync(new URL('./duel.js', import.meta.url), 'utf8').match(/const lineHash = .*/)[0] + '; return lineHash')();
 for (const l of ['th', 'en']) {
   const seen = {};
-  [...EPISODES.flatMap((e, i) => [...e[l].lines, ...POOL[i][l].l]), ...d.exports.DAILY.flatMap((x) => x[l === 'th' ? 3 : 4]), ...Object.values(SPECIALS).filter((S) => S.lang === l).flatMap((S) => S.chapters.flatMap((x) => x.lines))].forEach((t) => { const h = lineHash(t); if (seen[h] && seen[h] !== t) { bad++; console.log('hash clash', t, '/', seen[h]); } seen[h] = t; });
+  [...EPISODES.flatMap((e, i) => [...e[l].lines, ...POOL[i][l].l]), ...SEASON2.flatMap((e) => e[l].lines), ...d.exports.DAILY.flatMap((x) => x[l === 'th' ? 3 : 4]), ...Object.values(SPECIALS).filter((S) => S.lang === l).flatMap((S) => S.chapters.flatMap((x) => x.lines))].forEach((t) => { const h = lineHash(t); if (seen[h] && seen[h] !== t) { bad++; console.log('hash clash', t, '/', seen[h]); } seen[h] = t; });
 }
 console.log(bad ? bad + ' problems' : 'content ok');
 process.exit(bad ? 1 : 0);
