@@ -166,7 +166,7 @@ footer{color:var(--soft);font-size:15px;margin-top:32px}
 .clock{transform-origin:170px 92px;transform:rotate(calc(var(--p)*720deg));transition:transform .3s}
 .drops g{animation:drip 1.2s infinite linear}@keyframes drip{to{transform:translateY(120px)}}
 .foam{transform:translateY(calc(22px - var(--d)*52px));transition:transform .4s}
-.mad{opacity:var(--d);transition:opacity .3s}.boss .lid{clip-path:inset(0 0 calc(60% + var(--d)*40%) 0)}
+.mad{clip-path:inset(calc(100% - var(--d)*100%) 0 0 0);transition:clip-path .3s}.boss .lid{clip-path:inset(0 0 calc(60% + var(--d)*40%) 0)}
 .steam{opacity:calc(var(--d)*2 - .7);animation:hop .25s infinite alternate}
 .letter{transform:translate(calc(var(--p)*-90px),calc(var(--p)*18px));transition:transform .3s}
 .crowd g{animation:hop .4s infinite alternate}
@@ -174,6 +174,7 @@ footer{color:var(--soft);font-size:15px;margin-top:32px}
 .pecker .torso{animation:pk 2.8s infinite;transform-origin:120px -60px}@keyframes pk{0%,56%,70%,84%,100%{transform:none}63%,77%{transform:rotate(-15deg) translateY(12px)}}
 .pk{animation:pkk 2.8s infinite}@keyframes pkk{0%,58%,70%,72%,84%,100%{transform:none}64%,78%{transform:translateY(9px)}}
 .thumb *,.still *{animation:none!important}
+.still .louse{opacity:calc(1 - clamp(0,(var(--p)*8.2 - var(--i))*99,1))}
 @media(max-width:860px){.hero-in{grid-template-columns:1fr}.start{padding-bottom:8px}.hero-art{max-width:460px}.eps{grid-template-columns:1fr 1fr}.extra{grid-template-columns:1fr}.top .stat.spd{display:none}}
 @media(max-width:600px){.eps{grid-template-columns:1fr}.hero-in,main{padding-left:16px;padding-right:16px}.top{padding:6px 8px;gap:6px}.top .name{display:none}.top .stat{flex:1}.k small{display:none}#play .stage{flex:0 1 200px}.type{flex:1;display:flex;flex-direction:column;justify-content:center}.kr{gap:2px}.board{padding:4px 2px 8px;--k:min(46px,5.4dvh,7vw)}.k.wide{width:calc(var(--k)*1.5);font-size:12px}.card .in{padding:14px 16px 18px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<!-- Source of og.jpg (1200x630) and cover.jpg (720x450, add #cover): screenshot this page at that size. -->
+<html lang="th"><meta charset="utf-8"><title>og</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;700&family=Noto+Sans+Thai+Looped:wght@700&display=swap"><link rel="stylesheet" href="style.css">
+<style>body{overflow:hidden}svg{display:block;width:100vw;height:100vh}*{animation:none!important}</style><body>
+<script>const save = { lang: 'th' };</script><script src="scenes.js"></script>
+<script>
+document.fonts.load('700 100px Mitr', 'กab').then(() => {
+  const cover = location.hash === '#cover', W = cover ? 720 : 1200, H = cover ? 450 : 630;
+  const F = [['ฟ', 0], ['ห', 1], ['ก', 2], ['ด', 3], ['เ', 3], ['◌้', 5], ['◌่', 5], ['า', 6], ['ส', 7], ['ว', 8]], k = W / 10, top = H - k * .78;
+  const keys = F.map(([c, f], i) => `<rect x="${i * k + 5}" y="${top + (i === (cover ? 1 : 5) ? 12 : 0)}" width="${k - 10}" height="${k}" rx="9" fill="${INK}"/><text x="${i * k + k / 2}" y="${top + k * .62 + (i === (cover ? 1 : 5) ? 12 : 0)}" text-anchor="middle" class="rd" font-size="${k * .5}" fill="var(--f${f})">${c}</text>`).join('');
+  const junk = (cover ? [['ผ', 80, 90, -20], ['ม', 610, 120, 24]] : [['ผ', 640, 120, -24], ['ม', 1110, 90, 20]]).map(([c, x, y, r]) => `<text class="gl" font-size="76" fill="${PAPER}" transform="translate(${x} ${y}) rotate(${r})">${c}</text>`).join('');
+  document.body.insertAdjacentHTML('beforeend', `<div class="stage" style="--wall:${YOLK};--d:0"><svg viewBox="0 0 ${W} ${H}">${junk}${keys}${hen(cover ? { x: 215, y: top, h: 236, leg: .24 } : { x: 822, y: top, h: 264, leg: .27 })}
+    ${cover ? '' : `<text class="gl" x="64" y="190" font-size="136" fill="${INK}">พิมพ์</text><text class="gl" font-size="136" fill="${RED}" transform="translate(360 196) rotate(-7)">ผิด</text><text class="gl" x="60" y="356" font-size="136" fill="${INK}">ชีวิตเปลี่ยน</text><text x="66" y="440" font-family="Mitr" font-weight="500" font-size="35" fill="${INK}">เรียนพิมพ์สัมผัสไทยและอังกฤษ</text><text x="66" y="488" font-family="Mitr" font-weight="500" font-size="35" fill="${INK}">กับไก่ที่ไม่มีนิ้ว</text>`}</svg></div>`);
+  document.body.dataset.ready = 1;
+});
+</script></body></html>

@@ -62,7 +62,7 @@ function actor(c, o) {
   const tl = tail && r.tail ? `<g transform="translate(${at(r.tail).join(' ')}) scale(${u})"><path class="tail" fill="${tail}" d="M-14 34C44 24 62-22 44-44 24-20 6-14-14-12Z"/></g>` : '';
   const crown = `<g transform="translate(${tx} ${ty}) scale(${u})">${hats[hat]()}</g>`;
   return `<g transform="translate(${x} ${y})"><g class="bird ${run ? 'run' : ''} ${cls}">${leg ? foot(w * 0.24, 'l1') + foot(w * 0.76, 'l2') : ''}<g class="torso">
-    ${tl}${hat === 'comb' ? crown : ''}${L(c, 0, -ll, h, fill, 'data-body')}${extra ? extra(w, top, u) : ''}
+    ${tl}${hat === 'comb' ? crown : ''}${L(c, 0, -ll, h, fill)}${extra ? extra(w, top, u) : ''}
     <g transform="translate(${bx} ${by}) scale(${-f * u} ${u})"><path class="beak-low" d="M4 6L-44 16 6 26Z" fill="${beak}" style="filter:brightness(.8)"/><path d="M6-18L-62 8 6 16Z" fill="${beak}"/></g>
     <g transform="translate(${ex} ${ey}) scale(${u})"><circle r="${eyeR}" fill="${PAPER}" ${fill === PAPER ? `stroke="${INK}" stroke-width="6"` : ''}/><circle class="pupil" cx="${f * 8}" cy="3" r="${eyeR * 0.42}" fill="${INK}"/><circle class="lid" r="${eyeR + 1.5}" fill="${fill === PAPER ? '#d9d2be' : fill === INK ? '#6a5f52' : fill}"/>${specs ? `<circle r="${eyeR + 5}" fill="none" stroke="${RED}" stroke-width="7"/><path d="M${-f * 30} 0H${-f * 62}" stroke="${RED}" stroke-width="7"/>` : ''}${brow ? `<path class="brow" d="M${-f * 30} ${brow === 'mad' ? -40 : -30}L${f * 30} ${brow === 'mad' ? -22 : -42}" stroke="${fill === INK ? PAPER : INK}" stroke-width="11" stroke-linecap="round"/>` : ''}</g>
     ${hat === 'comb' ? '' : crown}</g></g></g>`;
@@ -86,7 +86,7 @@ const SCENES = {
     ${rect(90, 222, 780, 20, INK, 4)}${rect(130, 238, 18, 30, INK)}${rect(812, 238, 18, 30, INK)}${rect(478, 192, 28, 30, PAPER, 3)}<path d="M504 200h10v14h-10" fill="none" stroke="${PAPER}" stroke-width="6"/>`,
 
   lice: () => `${skyline([[tr('ผ', 'H'), -190, 230], [tr('ม', 'A'), 30, 230], [tr('ค', 'I'), 700, 230], [tr('น', 'R'), 860, 230]])}
-    ${hen({ x: 290, y: 560, h: 400, leg: 0.1 })}
+    ${hen({ x: 290, y: 520, h: 400, leg: 0 })}
     ${(TH() ? [[396, 62], [450, 34], [512, 14], [570, 36], [628, 66], [660, 128], [474, 74], [560, 80]] : [[330, 46], [368, 20], [410, 10], [452, 28], [486, 60], [560, 226], [640, 236], [400, 64]]).map(([x, y], i) => `<g class="louse" style="--i:${i}"><g transform="translate(${x - 40} ${y})"><g class="bop" style="animation-delay:-${i * 0.13}s"><path d="M-12 8L-22 20M-3 10L-7 23M6 10L9 23M14 8L24 20" stroke="${PAPER}" stroke-width="4" stroke-linecap="round"/>${L(tr('ห', 'L'), -15, 12, 32, PAPER)}<circle cx="-6" cy="-10" r="6" fill="${YOLK}"/><circle cx="-7" cy="-10" r="2.6" fill="${INK}"/><path class="party" d="M-14-20L-2-44 8-19Z" fill="${YOLK}"/></g></g></g>`).join('')}
     ${rect(724, 96, 176, 78, PAPER, 4)}${rect(804, 172, 12, 90, INK)}${words(tr('หมู่บ้านหงอนวิลล์', 'COMB VILLAGE'), 812, 128, 19)}${words(tr('จองด่วน', 'last units'), 812, 158, 19, RED)}`,
 

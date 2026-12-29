@@ -255,6 +255,8 @@ function reviewRows() {
   return Object.entries(G.fing).filter(([, [a, b]]) => a + b >= 3).map(([f, [a, b]]) => [+f, Math.round((a / (a + b)) * 100)]).sort((a, b) => a[1] - b[1]).slice(0, 5)
     .map(([f, v]) => `<tr><td style="white-space:nowrap"><i class="dot" style="--c:var(--f${f})"></i>${FINGER_NAMES[f]}</td><td>${v}%</td><td>${line(v >= 96 ? 'top' : v >= 85 ? 'mid' : 'low')}</td></tr>`).join('');
 }
+/* danger, progress, rival for the picture on a result card */
+const endLook = (e, g) => [[0, 0.45, 1][g], g === 2 && e.scene === 'lice' ? 0 : e.scene === 'race' ? (g === 2 ? 0.55 : 0.96) : 0.9, g === 2 ? 0.96 : 0.7];
 function paintEnd() {
   G.over = true; clearInterval(G.timer); hint(null); $('#line').textContent = ''; $('.say')?.remove(); stats(); fade();
   $('#stage').style.setProperty('--p', 1);
@@ -272,12 +274,13 @@ function paintEnd() {
   const next = story ? (i < 8 ? i + 1 : null) : left ? nextEp() : null; // after a drill, carry on with the course
   setTimeout(() => {
     if (G !== G0) return;
-    overlay(`<div class="thumb stage still ${g === 2 ? 'bad wreck woke' : ''}" style="${stageStyle(e, [0, 0.45, 1][g], g === 2 && e.scene === 'lice' ? 0 : e.scene === 'race' ? 0.96 : 0.9, g === 2 ? 1 : 0.7)}">${sceneSVG(e.scene)}</div><div class="in"><h2>${h}</h2><p>${t}</p>
+    overlay(`<div class="thumb stage still ${g === 2 ? 'bad wreck woke' : ''}" style="${stageStyle(e, ...endLook(e, g))}">${sceneSVG(e.scene)}</div><div class="in"><h2>${h}</h2><p>${t}</p>
       <div class="nums"><div><b>${a}%</b>ถูกตั้งแต่ครั้งแรก</div><div><b>${w}</b>คำต่อนาที</div><div><b>${G.no}</b>ปุ่มที่พลาด</div></div>
       ${news.length ? `<p class="warn yes">จำได้แล้ว ${news.map((c) => `<b class="kc">${esc(show(c))}</b>`).join(' ')} ${save.board === 'auto' ? 'เจ๊เลยเอาตัวอักษรออกจากแป้นให้' : ''}</p>` : ''}${tip ? `<p class="warn">${tip}</p>` : ''}<h3 style="margin-top:12px">ใบประเมินพนักงานนิ้ว</h3><table class="rev">${rows}</table>
-      <div class="acts">${next !== null ? `<button class="btn" id="nx" data-main="end">${story ? 'ตอนต่อไป' : `เรียนตอนที่ ${next + 1}`} <kbd>Enter</kbd></button>` : '<button class="btn" id="hm" data-main="end">กลับหน้าแรก <kbd>Enter</kbd></button>'}<button class="btn alt" id="again" data-key="KeyR">เล่นอีกรอบ <kbd>R</kbd></button>${weak().length && story ? '<button class="btn alt" id="wk" data-key="KeyT">อบรมนิ้วที่พลาด <kbd>T</kbd></button>' : ''}</div></div>`);
+      <div class="acts">${next !== null ? `<button class="btn" id="nx" data-main="end">${story ? 'ตอนต่อไป' : `เรียนตอนที่ ${next + 1}`} <kbd>Enter</kbd></button>` : '<button class="btn" id="hm" data-main="end">กลับหน้าแรก <kbd>Enter</kbd></button>'}<button class="btn alt" id="again" data-key="KeyR">เล่นอีกรอบ <kbd>R</kbd></button>${weak().length && story ? '<button class="btn alt" id="wk" data-key="KeyT">อบรมนิ้วที่พลาด <kbd>T</kbd></button>' : ''}${story ? '<button class="btn alt" id="pic" data-key="KeyS">เซฟรูปไปอวด <kbd>S</kbd></button>' : ''}</div></div>`);
     if ($('#nx')) $('#nx').onclick = () => openEpisode(next); if ($('#hm')) $('#hm').onclick = renderHome;
     $('#again').onclick = () => (story ? openEpisode(i) : weak().length ? openWeak() : renderHome()); if ($('#wk')) $('#wk').onclick = openWeak;
+    if ($('#pic')) $('#pic').onclick = (ev) => shareCard({ i, e, g, acc: a, wpm: w, miss: G0.no }, ev.currentTarget);
   }, 750);
 }
 
