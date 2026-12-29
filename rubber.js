@@ -2,7 +2,7 @@
    points are bent, stretched and squashed, and the face, legs, wings and hat ride along.
    actor() returns a still drawing; wake(root) finds the actors in root and brings the
    ones on stage to life. Poses live in MOODS, one per role in a story. */
-const { actor, wake, nudge } = (() => {
+const { actor, wake, nudge, addMoods } = (() => {
 const TAU = Math.PI * 2, sin = Math.sin, mix = (a, b, k) => a + (b - a) * k, lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const glyphs = {};
 function trace(ch) {
@@ -178,5 +178,5 @@ addEventListener('pointerdown', (e) => { const el = e.target.closest?.('.bird'),
 /* episode cards come alive under the pointer or the keyboard focus */
 const perk = (e, on) => { const c = e.target.closest?.('.ep,.special,.news'); if (c && !(e.relatedTarget && c.contains(e.relatedTarget))) c.querySelector('.stage')?.classList.toggle('on', on); };
 addEventListener('pointerover', (e) => perk(e, true)); addEventListener('pointerout', (e) => perk(e, false)); addEventListener('focusin', (e) => perk(e, true)); addEventListener('focusout', (e) => perk(e, false));
-return { actor, wake, nudge };
+return { actor, wake, nudge, addMoods: (m) => Object.assign(MOODS, m) };
 })();

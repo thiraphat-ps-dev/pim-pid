@@ -77,7 +77,7 @@ function cutEnd(next, again) {
 
 /* ---------- season 2 ---------- */
 const nextS2 = () => { const i = SEASON2.findIndex((_, k) => !save.s2[save.lang][k]); return i < 0 ? 0 : i; };
-const s2HTML = () => { const got = save.s2[save.lang], n = Object.keys(got).length; return `<h2 class="s2h">ซีซัน 2 เจ๊จิกออกไปใช้ชีวิต ${n ? `(ผ่านแล้ว ${n} จาก 6 ตอน)` : ''}</h2><p class="sub">ประโยคยาว ใช้ทุกปุ่ม สำหรับคนที่พิมพ์คล่องแล้ว ตอนจบที่ดีที่สุดต้องทั้งแม่นและเร็วเท่าสถิติตัวเอง</p>
+const s2HTML = () => { const got = save.s2[save.lang], n = Object.keys(got).length; return `<h2 class="s2h">ซีซัน 2 เจ๊จิกออกไปใช้ชีวิต ${n ? `(ผ่านแล้ว ${n} จาก 6 ตอน)` : ''}</h2><p class="sub">เรื่องต่อจากซีซัน 1 ประโยคยาวขึ้น เหมาะกับคนที่พิมพ์คล่องแล้ว แต่จะเข้ามาเล่นก่อนก็ได้ ตอนจบที่ดีที่สุดต้องทั้งแม่นและเร็วเท่าสถิติตัวเอง</p>
   <div class="eps">${SEASON2.map((e, k) => { const r = got[k]; return `<button class="ep" data-s2="${k}"><div class="thumb stage" style="${stageStyle(e, r ? [0.05, 0.5, 0.95][r.g] : 0.25)}">${sceneSVG(e.scene)}<span class="tag ${r ? GRADE[r.g][0] : ''}">${r ? `${GRADE[r.g][1]} ${r.acc}%` : 'ตอนที่ ' + (k + 1)}</span></div><div class="in"><h3>${e.title}</h3><p class="${r ? 'res' : ''}">${r ? e.end[r.g][0] : e.intro.split(' ').slice(0, 2).join(' ')}</p></div></button>`; }).join('')}</div>`; };
 function openS2(k) {
   const e = SEASON2[k], t = e[save.lang], goal = clamp(save.wpm[save.lang] || 14, 10, 90);

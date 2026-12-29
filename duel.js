@@ -8,7 +8,7 @@ function lineBook() {
   if (book) return book;
   const all = { th: [], en: [] };
   EPISODES.forEach((e, i) => ['th', 'en'].forEach((l) => all[l].push(...e[l].lines, ...POOL[i][l].l)));
-  SEASON2.forEach((e) => ['th', 'en'].forEach((l) => all[l].push(...e[l].lines)));
+  [...SEASON2, ...MORE].forEach((e) => ['th', 'en'].forEach((l) => all[l].push(...e[l].lines)));
   DAILY.forEach((d) => { all.th.push(...d[3]); all.en.push(...d[4]); });
   const mono = [], special = [];
   Object.values(SPECIALS).forEach((S) => S.chapters.forEach((c) => { all[S.lang].push(...c.lines); special.push(...c.lines); if (S.mono) mono.push(...c.lines); }));

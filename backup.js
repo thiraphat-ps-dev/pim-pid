@@ -12,8 +12,9 @@ function cleanSave(raw) {
     v: 2, lang: s.lang === 'en' ? 'en' : 'th', sound: s.sound !== false, board: ['auto', 'show', 'blank'].includes(s.board) ? s.board : 'auto', name: cleanName(text(s.name)),
     done: both((l) => grades(obj(s.done)[l], EPISODES.length)),
     ...Object.fromEntries(Object.keys(SPECIALS).map((id) => [id, grades(s[id], SPECIALS[id].chapters.length)])),
-    s2: both((l) => grades(obj(s.s2)[l], SEASON2.length)), aid: s.aid !== false, warm: both((l) => obj(s.warm)[l] === true),
+    s2: both((l) => grades(obj(s.s2)[l], SEASON2.length)), more: both((l) => grades(obj(s.more)[l], MORE.length)), aid: s.aid !== false, warm: both((l) => obj(s.warm)[l] === true),
     part: both((l) => Object.fromEntries(Object.entries(obj(obj(s.part)[l])).filter(([k]) => /^\d+$/.test(k) && +k < EPISODES.length).map(([k, v]) => [k, int(v, 12)]))),
+    dance: both((l) => Object.fromEntries(SONGS.filter((x) => obj(obj(s.dance)[l])[x.id]).map((x) => [x.id, int(s.dance[l][x.id], 1e7)]))), ...(['easy', 'fun', 'pro'].includes(s.dlv) ? { dlv: s.dlv } : {}),
     goose: both((l) => int(obj(s.goose)[l], 9999)), argue: both((l) => int(obj(s.argue)[l], 9999)),
     chat: both((l) => { const c = obj(obj(s.chat)[l]), all = CHAT_IDS.flatMap((id) => CHATS[id][l].flatMap((m, i) => m[3].map((_, k) => `${id}${i}.${k}`))); return { slips: all.filter((x) => Array.isArray(c.slips) && c.slips.includes(x)), end: Object.fromEntries(CHAT_IDS.filter((id) => [0, 1, 2].includes(obj(c.end)[id])).map((id) => [id, c.end[id]])) }; }),
     chars: both((l) => Object.fromEntries(Object.entries(obj(obj(s.chars)[l])).filter(([c, a]) => Object.hasOwn(KEYS[l], c) && Array.isArray(a)).map(([c, a]) => [c, [num(a[0], 0, 1000), num(a[1], 0, 1000)]]))),
@@ -24,7 +25,7 @@ function cleanSave(raw) {
       res: Object.fromEntries(['th', 'en'].filter((l) => obj(D.res)[l]).map((l) => { const r = obj(D.res[l]); return [l, { day: int(r.day, 1e6), full: !!r.full, ...grade(r) }]; })) },
   };
 }
-const saveSummary = (s) => { const n = (o) => Object.keys(o).length; return `ผ่านแล้ว ${n(s.done.th) + n(s.done.en) + n(s.s2.th) + n(s.s2.en) + Object.keys(SPECIALS).reduce((k, id) => k + n(s[id]), 0)} ตอน ไข่สะสม ${s.daily.total} ฟอง เล่นมา ${new Set([...Object.keys(s.log.th), ...Object.keys(s.log.en)]).size} วัน`; };
+const saveSummary = (s) => { const n = (o) => Object.keys(o).length; return `ผ่านแล้ว ${n(s.done.th) + n(s.done.en) + n(s.s2.th) + n(s.s2.en) + n(s.more.th) + n(s.more.en) + Object.keys(SPECIALS).reduce((k, id) => k + n(s[id]), 0)} ตอน ไข่สะสม ${s.daily.total} ฟอง เล่นมา ${new Set([...Object.keys(s.log.th), ...Object.keys(s.log.en)]).size} วัน`; };
 const backupHTML = () => `<section class="keep"><div><h3>สำรองสถิติ</h3><p>ล้างเบราว์เซอร์หรือเปลี่ยนเครื่องแล้วสถิติจะหาย เซฟเป็นไฟล์เก็บไว้ แล้วเปิดในเครื่องใหม่ได้</p></div>
   <div class="acts"><button class="btn alt" id="bkSave">เซฟเป็นไฟล์</button><button class="btn alt" id="bkOpen">กู้จากไฟล์</button><input type="file" id="bkFile" accept="application/json,.json" hidden></div><div id="bkMsg" aria-live="polite"></div></section>`;
 function wireBackup() {

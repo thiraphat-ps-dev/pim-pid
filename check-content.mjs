@@ -47,10 +47,14 @@ for (const [id, S] of Object.entries(SPECIALS)) {
 }
 /* season 2, warm-ups and granny may use the whole board */
 const load = (f, names, pre = '') => new Function(pre + readFileSync(new URL(f, import.meta.url), 'utf8').split(/\/\* -{10} (?:scenes|parts) -{10}/)[0].replace(/^const isNew[\s\S]*/m, '') + `; return { ${names} }`)();
-const { SEASON2 } = load('./season2.js', 'SEASON2'), { WARMUP } = load('./start.js', 'WARMUP'), { NAG } = new Function(readFileSync(new URL('./games.js', import.meta.url), 'utf8').split('function startLoop')[0] + '; return { NAG }')();
+const { MORE } = load('./more.js', 'MORE'), { SEASON2 } = load('./season2.js', 'SEASON2'), { WARMUP } = load('./start.js', 'WARMUP'), { NAG } = new Function(readFileSync(new URL('./games.js', import.meta.url), 'utf8').split('function startLoop')[0] + '; return { NAG }')();
 for (const l of ['th', 'en']) {
   const board = new Set([' ', ...CHARS[l].base.join(''), ...CHARS[l].shift.join('')]), test = (t, w, ok = board) => { const x = [...t].filter((k) => !ok.has(k)); if (x.length) { bad++; console.log(w, l, t, '->', x.join(' ')); } };
   SEASON2.forEach((e, n) => { [...e[l].words, ...e[l].lines].forEach((t) => test(t, 'season 2.' + (n + 1))); if (e.end.length !== 3) { bad++; console.log('season 2 endings', n); } });
+  MORE.forEach((e, n) => {
+    const t = e[l]; [...t.drill, ...t.words, ...t.lines].forEach((x) => test(x, 'episode ' + (n + 10))); if (e.end.length !== 3 || !e.skill[l]) { bad++; console.log('episode shape', n + 10); }
+    if (e.hands) [t.drill, t.words].forEach((rows) => rows.forEach((x, side) => { const odd = [...x].filter((c) => { for (const s of ['base', 'shift']) for (let r = 0; r < 4; r++) { const i = [...CHARS[l][s][r]].indexOf(c); if (i >= 0) return (FINGER[r][i] < 4 ? 0 : 1) !== side; } return false; }); if (odd.length) { bad++; console.log('wrong hand', l, x, '->', odd.join(' ')); } }));
+  });
   NAG[l].forEach((x) => test(x[1], 'granny'));
   const home = [...CHARS[l].base[2]], order = [3, 6, 2, 7, 1, 8, 0, 9]; WARMUP[l].forEach(([t], k) => test(t, 'warm-up ' + (k + 1), new Set([' ', ...order.slice(0, Math.min(8, (k + 1) * 2)).map((j) => home[j])])));
 }
@@ -58,7 +62,7 @@ for (const l of ['th', 'en']) {
 const lineHash = new Function(readFileSync(new URL('./duel.js', import.meta.url), 'utf8').match(/const lineHash = .*/)[0] + '; return lineHash')();
 for (const l of ['th', 'en']) {
   const seen = {};
-  [...EPISODES.flatMap((e, i) => [...e[l].lines, ...POOL[i][l].l]), ...SEASON2.flatMap((e) => e[l].lines), ...d.exports.DAILY.flatMap((x) => x[l === 'th' ? 3 : 4]), ...Object.values(SPECIALS).filter((S) => S.lang === l).flatMap((S) => S.chapters.flatMap((x) => x.lines))].forEach((t) => { const h = lineHash(t); if (seen[h] && seen[h] !== t) { bad++; console.log('hash clash', t, '/', seen[h]); } seen[h] = t; });
+  [...EPISODES.flatMap((e, i) => [...e[l].lines, ...POOL[i][l].l]), ...[...SEASON2, ...MORE].flatMap((e) => e[l].lines), ...d.exports.DAILY.flatMap((x) => x[l === 'th' ? 3 : 4]), ...Object.values(SPECIALS).filter((S) => S.lang === l).flatMap((S) => S.chapters.flatMap((x) => x.lines))].forEach((t) => { const h = lineHash(t); if (seen[h] && seen[h] !== t) { bad++; console.log('hash clash', t, '/', seen[h]); } seen[h] = t; });
 }
 /* chat: every message and every hidden slip must be typable, short of a rewrite, and different from the rest */
 const h = { exports: {} };
@@ -69,5 +73,8 @@ for (const [id, c] of Object.entries(h.exports.CHATS)) for (const l of ['th', 'e
   c[l].forEach(([, goal, , slips], i) => { const seen = new Set([goal]); for (const t of [goal, ...slips.map((s) => s[0])]) { const x = [...t].filter((k) => !keys.has(k)); if (x.length || t !== t.toLowerCase()) { bad++; console.log(id, l, i, t, 'untypable', x); } }
     for (const s of slips) { if (seen.has(s[0]) || s.length !== 3) { bad++; console.log(id, l, i, s[0], 'same or incomplete'); } seen.add(s[0]); const d = far(goal, s[0]); if (d > 5) console.log('note: far slip', id, l, i, d, s[0]); } });
 }
+/* songs: every pattern is one bar of 16th notes */
+const { SONGS } = new Function(readFileSync(new URL('./dance.js', import.meta.url), 'utf8').split('/* room:')[0] + '; return { SONGS }')();
+for (const s of SONGS) { if (s.lead.length !== 8 || s.chords.length !== 8 || s.bars % 4) { bad++; console.log(s.id, 'shape'); } [s.kick, s.snare, s.hat, s.bass, s.stab, ...s.lead].forEach((x, i) => { if (x.length !== 16) { bad++; console.log(s.id, 'pattern', i, x.length); } }); }
 console.log(bad ? bad + ' problems' : 'content ok');
 process.exit(bad ? 1 : 0);

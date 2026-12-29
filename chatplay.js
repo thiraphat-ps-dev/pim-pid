@@ -81,5 +81,6 @@ function chatEnd() {
 function onward() {
   const L = save.lang, i = EPISODES.findIndex((_, k) => !save.done[L][k]), k = SEASON2.findIndex((_, n) => !save.s2[L][n]), c = CHAT_IDS.find((id) => save.chat[L].end[id] === undefined);
   if (isNew()) return ['เริ่มจาก 2 ปุ่ม', openWarm]; if (i >= 0) return [`${Object.keys(save.done[L]).length ? 'เล่นต่อ' : 'เริ่ม'}ตอนที่ ${i + 1}`, () => openEpisode(i)];
+  const m = nextMore(); if (m >= 0) return [`เล่นต่อตอนที่ ${m + 1 + FIRST}`, () => openMore(m)];
   if (k >= 0) return [`ต่อซีซัน 2 ตอนที่ ${k + 1}`, () => openS2(k)]; if (c) return ['แชตแทนเจ๊', () => openChat(c)]; return ['ช่วยเจ๊วันนี้', openDaily];
 }
