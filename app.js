@@ -51,7 +51,7 @@ const snd = {
 
 /* ---------- home ---------- */
 const home = $('#home'), play = $('#play');
-const stageStyle = (e, d = 0.15, p = 0.35, r = 0.5) => `--wall:${e.wall};--floor:${e.floor};--d:${d};--p:${p};--r:${r}`;
+const stageStyle = (e, d = 0.15, p = 0.35, r = 0.5) => `--wall:${e.wall};--d:${d};--p:${p};--r:${r}`;
 const GRADE = [['g', 'ชีวิตดี'], ['m', 'ชีวิตพอทน'], ['b', 'ชีวิตพัง']];
 const nextEp = () => { const i = EPISODES.findIndex((_, i) => !save.done[save.lang][i]); return i < 0 ? 0 : i; };
 const newChars = (e) => {
@@ -61,14 +61,14 @@ const newChars = (e) => {
   return out;
 };
 function heroArt() {
-  const cols = [0, 1, 2, 3, 3, 5, 5, 6, 7, 8];
-  const rows = [0, 1, 2].map((r) => cols.map((f, c) => `<rect x="${34 + c * 50 + r * 12}" y="${276 + r * 40}" width="44" height="34" rx="8" fill="var(--f${f})"/>`).join('')).join('');
-  return `<svg viewBox="0 0 580 410" aria-hidden="true"><g stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><rect x="14" y="258" width="556" height="190" rx="20" fill="#fff"/>${rows}<g class="hero-hen" transform="translate(262 300) scale(1.6)"><g class="star">${hen()}</g></g></g></svg>`;
+  const cols = [0, 1, 2, 3, 3, 5, 5, 6, 7, 8], home = [...CHARS[save.lang].base[2]];
+  const keys = cols.map((f, i) => `<g class="hk ${i === 1 ? 'pk' : ''}"><rect x="${-14 + i * 62}" y="372" width="56" height="60" rx="6" fill="${INK}"/><text x="${14 + i * 62}" y="412" text-anchor="middle" class="rd" font-size="30" fill="var(--f${f})">${esc(show(home[i]).toUpperCase())}</text></g>`).join('');
+  return `<svg viewBox="0 0 600 444" aria-hidden="true">${keys}${hen({ x: 180, y: 372, h: 262, leg: 0.26, cls: 'star pecker' })}</svg>`;
 }
 function renderHome() {
   stop(); play.hidden = true; home.hidden = false; document.body.style.overflow = '';
   const L = save.lang, n = nextEp(), done = save.done[L], count = Object.keys(done).length;
-  home.innerHTML = `<header class="hero stage" style="--d:0"><div class="hero-in">
+  home.innerHTML = `<header class="hero stage" style="--d:0;--wall:#f4c60b"><div class="hero-in">
     <div class="bar"><span id="lt">ฝึกพิมพ์ภาษา</span><div class="tog" role="group" aria-labelledby="lt"><button data-lang="th" aria-pressed="${L === 'th'}">ไทย</button><button data-lang="en" aria-pressed="${L === 'en'}">อังกฤษ</button></div></div>
     <div><h1>พิมพ์<b>ผิด</b><br>ชีวิตเปลี่ยน</h1><p>เจ๊จิกเป็นไก่ ไม่มีนิ้ว ขอยืมสิบนิ้วของคุณมาพิมพ์สัมผัสแทนหน่อย พิมพ์ถูกชีวิตเจ๊รุ่ง พิมพ์ผิดก็รู้กัน</p>
     <div class="start"><button class="btn" id="go">${count ? 'เล่นต่อ' : 'เริ่ม'}ตอนที่ ${n + 1}</button><span class="fj">หรือวางนิ้วชี้บนปุ่มที่มีขีดนูน แล้วกด <kbd id="kf">F</kbd> กับ <kbd id="kj">J</kbd> พร้อมกัน</span></div></div>
@@ -91,7 +91,7 @@ function weak() {
 /* ---------- play shell ---------- */
 let G = null; // current game
 function stop() { if (G) { clearInterval(G.timer); cancelAnimationFrame(G.raf); clearTimeout(G.sayT); } G = null; }
-const face = '<svg viewBox="0 0 40 34"><g fill="none" stroke="#1e1a34" stroke-width="3" stroke-linecap="round"><g class="cl"><path d="M9 14Q13 18 17 14M23 14Q27 18 31 14"/></g><g class="op"><circle cx="13" cy="14" r="5.5" fill="#fff"/><circle cx="27" cy="14" r="5.5" fill="#fff"/><circle cx="13" cy="13" r="1.5" fill="#1e1a34"/><circle cx="27" cy="13" r="1.5" fill="#1e1a34"/><path d="M15 25Q20 30 25 25"/></g><g class="xx"><path d="M9 10L17 18M17 10L9 18M23 10L31 18M31 10L23 18M15 27Q20 22 25 27"/></g></g></svg>';
+const face = '<svg viewBox="0 0 40 34"><g fill="none" stroke="#17130f" stroke-width="3.4" stroke-linecap="round"><g class="cl"><path d="M9 14Q13 18 17 14M23 14Q27 18 31 14"/></g><g class="op"><circle cx="13" cy="14" r="7" fill="#fffdf4" stroke="none"/><circle cx="27" cy="14" r="7" fill="#fffdf4" stroke="none"/><circle cx="13" cy="12" r="1.4" fill="#17130f"/><circle cx="27" cy="12" r="1.4" fill="#17130f"/></g><g class="xx"><path d="M9 10L17 18M17 10L9 18M23 10L31 18M31 10L23 18"/></g></g></svg>';
 function shell(title, ep, scene) {
   stop(); home.hidden = true; play.hidden = false; scrollTo(0, 0); document.activeElement?.blur();
   const L = save.lang;
@@ -99,7 +99,7 @@ function shell(title, ep, scene) {
     return `<button tabindex="-1" class="k ${code === 'KeyF' || code === 'KeyJ' ? 'home' : ''}" data-code="${code}" style="--c:var(--f${FINGER[r][c]})"><span class="${MARK.test(b) ? 'mk' : ''}">${esc(up ? s : show(b))}</span>${up ? '' : `<small>${esc(show(s))}</small>`}</button>`; };
   const sh = (side, f) => `<button tabindex="-1" class="k wide" data-code="Shift${side}" style="--c:var(--f${f})">Shift</button>`;
   play.innerHTML = `<div class="top"><button class="s" id="back">กลับ</button><div class="name">${title}</div><div class="stat" id="sAcc"></div><div class="stat spd" id="sSpd"></div><button class="s" id="bm"></button><button class="s" id="snd"></button></div>
-  <div class="stage" id="stage" style="${stageStyle(ep, 0, 0, 0)}">${scene ? sceneSVG(scene) : ''}<div class="prog"><i></i></div></div>
+  <div class="stage" id="stage" style="${stageStyle(ep, 0, 0, 0)}" data-scene="${scene}">${scene ? sceneSVG(scene) : ''}<div class="prog"><i></i></div></div>
   <div class="type"><div class="line" id="line"></div><div class="hint" id="hint"></div></div>
   <div class="board" data-mode="${save.board}" aria-hidden="true">${ROWS.map((row, r) => `<div class="kr">${r === 3 ? sh('Left', 0) : ''}${row.map((k, c) => key(k, r, c)).join('')}${r === 3 ? sh('Right', 8) : ''}</div>`).join('')}<div class="kr"><button tabindex="-1" class="k space" data-code="Space" style="--c:var(--f4)"></button></div>
   <div class="crew">${[0, 1, 2, 3, 4, 4, 5, 6, 7, 8].map((f, i) => `<div class="fg ${i === 4 ? 'gap' : ''}" data-f="${f}" data-i="${i}" style="--c:var(--f${f});--h:${[52, 62, 68, 63, 46, 46, 63, 68, 62, 52][i]}px">${face}</div>`).join('')}</div></div>`;
@@ -249,9 +249,8 @@ function paintEnd() {
 }
 
 /* ---------- egg drop ---------- */
-const CHICK = `<svg viewBox="0 0 46 44"><g stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 36V42M28 36V42"/><circle cx="22" cy="22" r="16" fill="#ffd84a"/><path d="M37 18L45 22 37 26Z" fill="#ff8a3c"/><circle cx="29" cy="18" r="2" fill="${INK}"/><path d="M10 22Q14 32 22 26" fill="none"/></g></svg>`;
 function openEggs() {
-  const L = save.lang, r = reach(), e = { wall: '#ffd9a0', floor: '#8ac76a' };
+  const L = save.lang, r = reach(), e = { wall: '#83d8f0' };
   const pool = [...new Set(EPISODES.slice(0, r + 1).flatMap((x) => [...x[L].words, ...(L === 'en' ? [] : x[L].lines)]).join(' ').split(' '))].filter((w) => w.length > 1 && w.length < 11);
   shell('ไข่หล่น', e, null); $('#stage').classList.add('yard');
   overlay(`<div class="in"><h2>ไข่หล่น</h2><p>พิมพ์คำบนไข่ให้จบก่อนถึงพื้น ไข่จะฟักเป็นลูกเจี๊ยบ ถึงพื้นเมื่อไรเป็นไข่ดาว ครบสามฟองปิดครัว</p><p class="sub" style="margin:0">พิมพ์ตัวแรกเพื่อเล็งไข่ กด Esc เพื่อเปลี่ยนฟอง</p><div class="acts"><button class="btn" data-main>รับไข่ (กด Space)</button></div></div>`);
@@ -301,7 +300,7 @@ function eggKey(code, ch, alt) {
     if (!q.miss) tally(q.chars[q.n], true); q.miss = false; q.n++; snd.ok();
     if (q.n >= q.chars.length) {
       G.eggs.splice(G.eggs.indexOf(q), 1); q.el.remove(); G.aim = null; G.score++; snd.cluck();
-      const c = document.createElement('div'); c.className = 'chick'; c.innerHTML = CHICK; c.style.left = clamp(q.x, 4, $('#stage').clientWidth - 48) + 'px'; c.style.animationDelay = -Math.random() + 's'; $('#stage').append(c);
+      const c = document.createElement('div'); c.className = 'chick'; c.innerHTML = chickSVG(); c.style.left = clamp(q.x, 4, $('#stage').clientWidth - 48) + 'px'; c.style.animationDelay = -Math.random() + 's'; $('#stage').append(c);
       const all = $$('.chick'); if (all.length > 24) all[0].remove();
       if (G.score % 10 === 0) say(`${G.score} ตัวแล้ว ใครจะเลี้ยงล่ะเนี่ย`);
     }
@@ -342,4 +341,5 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('keyup', (e) => { if (held.delete(e.code)) $(e.code === 'KeyF' ? '#kf' : '#kj')?.classList.remove('on'); });
 addEventListener('blur', () => { held.clear(); $$('kbd.on').forEach((k) => k.classList.remove('on')); });
-renderHome();
+/* letters are measured for the cast, so wait for the display font (or give up after 3 s) */
+Promise.race([document.fonts.load('700 100px Mitr', 'กขab').catch(() => {}), new Promise((r) => setTimeout(r, 3000))]).then(renderHome);

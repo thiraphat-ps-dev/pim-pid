@@ -9,4 +9,6 @@ A silly touch-typing course in Thai (Kedmanee) and English (QWERTY). Je Jik is a
 - Egg Drop, an arcade mode that only uses keys you have reached
 - Reads physical key positions, so there is no need to switch the OS keyboard language
 
+The whole cast is typography: every character is the first letter of its own name (ก is the hen, ห the goose, ฟ is fire; English lessons use h, g and F). It is drawn as live SVG text in `scenes.js`, with faces placed from measured glyph boxes.
+
 No build step: open `index.html`. Progress stays in `localStorage`. Lessons live in `content.js`; after editing them run `node check-content.mjs`, which fails if a line needs a key that has not been taught yet.
