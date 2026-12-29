@@ -109,7 +109,7 @@ function keyMap() {
 }
 function reportHTML() {
   const H = history30(); if (!H.length) return '';
-  return `<section class="report"><h2>สมุดพกนิ้ว</h2><p class="sub">${H.length < 2 ? 'วันนี้วันแรก เล่นอีกวันแล้วเส้นกราฟจะเริ่มเดิน' : 'รวมทุกตอนที่เล่นจบใน 30 วันล่าสุด'}</p>
+  return `<section class="report"><h2>สมุดพกนิ้ว</h2><p class="sub">${H.length < 2 ? 'วันนี้วันแรก เล่นอีกวันแล้วเส้นกราฟจะเริ่มเดิน' : 'รวมทุกตอนที่เล่นจบใน 30 วันล่าสุด ไม่นับตอนเขียนโค้ด'}</p>
     <div class="charts">${chart(H, 'wpm', 'ความเร็ว (คำต่อนาที)', ' คำต่อนาที')}${chart(H, 'acc', 'ความแม่น', '%')}</div>
     <details><summary>ดูเป็นตาราง</summary><table class="rev"><tr><th>วัน</th><th>คำต่อนาที</th><th>แม่น</th></tr>${[...H].reverse().map((h) => `<tr><td>${dayName(h.d)}</td><td>${h.wpm}</td><td>${h.acc}%</td></tr>`).join('')}</table></details>
     <h3>แผนที่แป้น</h3>${keyMap()}</section>`;

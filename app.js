@@ -13,7 +13,9 @@ if (!save.v) { save.v = 2; if (save.board === 'show') save.board = 'auto'; } // 
 save.seen = save.seen || { th: {}, en: {} };
 save.log = save.log || { th: {}, en: {} };
 save.daily = save.daily || { last: 0, run: 0, best: 0, total: 0, res: {} };
-const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} };
+save.code = save.code || {}; // special chapter -> { g, acc, wpm }
+let courseLang = null; // the chosen course while a code chapter borrows the English board
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...save, lang: courseLang || save.lang })); } catch {} };
 
 /* ---------- keyboard model ---------- */
 const KEYS = {}; // lang -> char -> {code, shift, finger}
@@ -70,6 +72,7 @@ function heroArt() {
   return `<svg viewBox="0 0 600 444" aria-hidden="true">${keys}${hen({ x: 180, y: 372, h: 262, leg: 0.26, cls: 'star pecker' })}</svg>`;
 }
 function renderHome() {
+  if (courseLang) { save.lang = courseLang; courseLang = null; }
   stop(); play.hidden = true; home.hidden = false; document.body.style.overflow = '';
   const L = save.lang, n = nextEp(), done = save.done[L], count = Object.keys(done).length;
   home.innerHTML = `<header class="hero stage" style="--d:0;--wall:#f4c60b"><div class="hero-in">
@@ -80,13 +83,14 @@ function renderHome() {
   <main>${count || save.daily.total ? dailyHTML() : ''}<h2>${L === 'th' ? 'บทเรียนพิมพ์ไทย' : 'บทเรียนพิมพ์อังกฤษ'} ${count ? `(ช่วยไปแล้ว ${count} จาก 9 ตอน)` : '9 ตอน'}</h2><p class="sub">แต่ละตอนสอนปุ่มเพิ่มทีละชุด และจบได้สามแบบตามความแม่นของคุณ พิมพ์เป็นอยู่แล้วจะข้ามไปตอนไหนก็ได้</p>
   <div class="eps">${EPISODES.map((e, i) => { const r = done[i]; return `<button class="ep ${i === n ? 'next' : ''}" data-ep="${i}"><div class="thumb stage" style="${stageStyle(e, r ? [0.05, 0.5, 0.95][r.g] : 0.25)}">${sceneSVG(e.scene)}<span class="tag ${r ? GRADE[r.g][0] : ''}">${r ? `${GRADE[r.g][1]} ${r.acc}%` : 'ตอนที่ ' + (i + 1)}</span></div>
     <div class="in"><h3>${e.title}</h3><p class="${r ? 'res' : ''}">${r ? e.end[r.g][0] : i === 8 ? 'ใช้ทุกปุ่มที่เรียนมา' : 'ปุ่มใหม่'}</p>${r || i === 8 ? '' : `<div class="keys">${newChars(e).slice(0, 12).map((c) => `<i>${esc(show(c))}</i>`).join('')}</div>`}</div></button>`; }).join('')}</div>
+  ${codeHTML()}
   <div class="extra"><div><h2>ไข่หล่น</h2><p>ไข่ตกจากฟ้า พิมพ์คำบนไข่ให้ทันก่อนกลายเป็นไข่ดาว ใช้เฉพาะปุ่มที่เรียนแล้ว${save.egg[L] ? ` สถิติของคุณคือ ${save.egg[L]} ตัว` : ''}</p><button class="btn alt" id="egg">รับไข่</button></div>
   <div><h2>ห้องอบรมนิ้ว</h2><p>${weak().length ? `นิ้วพลาดบ่อยที่ ${weak().map((c) => `<b class="kc">${esc(show(c))}</b>`).join(' ')} เรียกมาอบรมก่อนประเมินโบนัส` : 'เล่นสักตอนก่อน แล้วเจ๊จะรู้ว่านิ้วไหนแอบอู้'}</p><button class="btn alt" id="weak" ${weak().length ? '' : 'disabled style="opacity:.5;cursor:default"'}>เรียกมาอบรม</button></div></div>
   ${count || save.daily.total ? '' : dailyHTML()}${reportHTML()}
   <footer>ไม่ต้องเปลี่ยนภาษาแป้นพิมพ์ในเครื่อง เว็บอ่านจากตำแหน่งปุ่มเอง ภาษาไทยใช้ผังเกษมณี สถิติเก็บไว้ในเบราว์เซอร์นี้เท่านั้น</footer></main>`;
   $$('[data-lang]').forEach((b) => (b.onclick = () => { save.lang = b.dataset.lang; store(); renderHome(); $(`[data-lang=${save.lang}]`).focus(); }));
   $$('[data-ep]').forEach((b) => (b.onclick = () => openEpisode(+b.dataset.ep)));
-  $('#daily').onclick = openDaily; wireCharts(history30());
+  $('#daily').onclick = openDaily; $$('[data-code-ch]').forEach((b) => (b.onclick = () => openCode(+b.dataset.codeCh))); wireCharts(history30());
   $('#go').onclick = () => openEpisode(n); $('#egg').onclick = openEggs; if (weak().length) $('#weak').onclick = openWeak;
 }
 function weak() {
@@ -104,6 +108,7 @@ function shell(title, ep, scene) {
   const key = (code, r, c) => { const b = [...CHARS[L].base[r]][c], s = [...CHARS[L].shift[r]][c]; const up = L === 'en' && /[a-z]/.test(b);
     return `<button tabindex="-1" class="k ${code === 'KeyF' || code === 'KeyJ' ? 'home' : ''}" data-code="${code}" style="--c:var(--f${FINGER[r][c]})"><span class="${MARK.test(b) ? 'mk' : ''}">${esc(up ? s : show(b))}</span>${up ? '' : `<small>${esc(show(s))}</small>`}</button>`; };
   const sh = (side, f) => `<button tabindex="-1" class="k wide" data-code="Shift${side}" style="--c:var(--f${f})">Shift</button>`;
+  play.classList.remove('coding');
   play.innerHTML = `<div class="top"><button class="s" id="back">กลับ</button><div class="name">${title}</div><div class="stat" id="sAcc"></div><div class="stat spd" id="sSpd"></div><button class="s" id="bm"></button><button class="s" id="snd"></button></div>
   <div class="stage" id="stage" style="${stageStyle(ep, 0, 0, 0)}" data-scene="${scene}">${scene ? sceneSVG(scene) : ''}<div class="prog"><i></i></div></div>
   <div class="type"><div class="line" id="line"></div><div class="hint" id="hint"></div></div>
@@ -184,6 +189,30 @@ const learnt = (ch) => { const c = save.chars[save.lang][ch]; if (!c || ch === '
 const learntAll = () => Object.keys(save.chars[save.lang]).filter((c) => learnt(c) === 2);
 function fade() { $$('.board .k[data-code]').forEach((k) => { const ch = charFrom(k.dataset.code, false); if (ch && ch !== ' ') k.dataset.learnt = save.board === 'auto' ? learnt(ch) : 0; }); }
 
+/* ---------- special: code ---------- */
+function codeHTML() {
+  const n = CODE.findIndex((_, k) => !save.code[k]), r = Object.values(save.code);
+  return `<section class="special"><div class="thumb stage" style="${stageStyle(CODE[0], r.length ? Math.max(...r.map((x) => [0, 0.5, 1][x.g])) : 0.45, 0.6)}">${sceneSVG('server')}</div>
+    <div class="in"><h2>ตอนพิเศษ เจ๊เขียนโค้ด</h2><p>ฝึกวงเล็บ เครื่องหมาย และปุ่มที่โปรแกรมเมอร์ใช้ทุกวัน พิมพ์ผิดหนึ่งตัว เซิร์ฟเวอร์ร้อนขึ้นหนึ่งองศา ใช้แป้นอังกฤษ ควรพิมพ์ตัวอักษรอังกฤษได้ก่อน</p>
+    <div class="chs">${CODE.map((c, k) => { const d = save.code[k]; return `<button data-code-ch="${k}"><b>${k + 1}. ${c.title}</b>${d ? `<span>${GRADE[d.g][1]} ${d.acc}% ${d.wpm} คำต่อนาที</span>` : `<span class="sy">${esc(c.keys)}</span>`}</button>`; }).join('')}</div></div></section>`;
+}
+function openCode(k) {
+  if (!courseLang) { courseLang = save.lang; save.lang = 'en'; }
+  const e = CODE[k], syms = e.keys.split(' ');
+  shell(`ตอนพิเศษ ${e.title}`, e, e.scene); play.classList.add('coding');
+  overlay(`<div class="in"><p class="sub" style="margin:0">เจ๊เขียนโค้ด ตอนที่ ${k + 1} จาก ${CODE.length}</p><h2>${e.title}</h2><p>${e.intro}</p>
+    <div class="nk">${syms.map((x) => `<span class="k" style="--c:var(--f${KEYS.en[x].finger})"><span>${esc(x)}</span></span>`).join('')}</div><p class="sub" style="margin-bottom:0">${e.note}</p>
+    <div class="acts"><button class="btn" data-main>เขียนโค้ดเลย <kbd>Enter</kbd></button><button class="btn alt" id="skip" data-key="KeyS">ข้ามอุ่นนิ้ว <kbd>S</kbd></button></div></div>`);
+  const rest = [...e.words.map((t) => ['ซ้อม', t]), ...e.lines.map((t) => ['โค้ดจริง', t])];
+  const go = (steps) => () => { closeOverlay(); run({ i: -3, e, steps, code: k, quips: CODE_SAY }); };
+  $('[data-main]').onclick = go([...e.drill.map((t) => ['อุ่นนิ้ว', t]), ...rest]); $('#skip').onclick = go(rest);
+}
+/* code snippets that use the weak keys, once a chapter has been played */
+function codeRepair(n) {
+  const W = weak(); if (save.lang !== 'en' || !Object.keys(save.code).length) return [];
+  return shuffle([...new Set(CODE.flatMap((c) => [...c.words, ...c.lines]).join(' ').split(' '))].filter((w) => w.length > 1 && w.length < 13)).map((w) => [need(w, W.filter((c) => !/[a-z0-9]/i.test(c))), w]).filter((x) => x[0] > 0).sort((a, b) => b[0] - a[0]).slice(0, n).map((x) => x[1]);
+}
+
 /* ---------- story mode ---------- */
 function openEpisode(i) {
   const e = EPISODES[i], c = e[save.lang];
@@ -199,7 +228,7 @@ function openEpisode(i) {
 }
 function openWeak() {
   const W = weak(), e = { ...EPISODES[0], title: 'ห้องอบรมนิ้ว' };
-  const best = repairWords(reach(), 20);
+  const best = [...new Set([...codeRepair(10), ...repairWords(reach(), 20)])].slice(0, 20);
   if (!best.length) return;
   shell(e.title, e, 'meeting');
   const mix = shuffle(best), steps = []; for (let k = 0; k < mix.length; k += 4) steps.push(['อบรม', mix.slice(k, k + 4).join(' ')]);
@@ -249,7 +278,7 @@ function storyKey(code, ch, alt) {
     if (!G.missed) { tally(want, false); G.missed = true; const i = G.cl.findIndex(([a, b]) => G.pos >= a && G.pos < b); G.els[i].classList.add('oops'); }
     G.streak = 0; setDanger(G.danger + 0.11); badKey(code, ch);
     const f = KEYS[save.lang][want].finger; $$(`.fg[data-f="${f}"]`).forEach((x) => { x.classList.add('dz'); setTimeout(() => x.classList.remove('dz'), 380); });
-    if (Math.random() < 0.55 || G.no === 1) say(pick(SAY.miss).replace('{f}', FINGER_NAMES[f]));
+    if (Math.random() < 0.55 || G.no === 1) say(pick(G.quips || SAY.miss).replace('{f}', FINGER_NAMES[f]));
   }
   stats();
 }
@@ -264,29 +293,34 @@ const endLook = (e, g) => [[0, 0.45, 1][g], g === 2 && e.scene === 'lice' ? 0 : 
 function paintEnd() {
   G.over = true; clearInterval(G.timer); hint(null); $('#line').textContent = ''; $('.say')?.remove(); stats(); fade();
   $('#stage').style.setProperty('--p', 1);
-  const a = acc(), w = wpm(), L = save.lang; if (w) save.wpm[L] = w;
+  const a = acc(), w = wpm(), L = save.lang, code = G.code; if (w && code === undefined) save.wpm[L] = w; // symbols are slower, so they do not set the rival's pace
   let g = a >= 95 ? 0 : a >= 85 ? 1 : 2;
   if (G.race) g = G.lost ? 2 : a >= 90 ? 0 : 1;
   if (G.daily) g = G.lost || a < 90 ? 2 : 0; // two endings only
   const G0k = G.knew, { i, e } = G, story = i >= 0, old = story && save.done[L][i];
   if (story && G.lines) save.seen[L][i] = [...(save.seen[L][i] || []).filter((x) => !G.lines.includes(x)), ...G.lines];
   if (story && (!old || g < old.g || (g === old.g && a > old.acc))) save.done[L][i] = { g, acc: a, wpm: w };
-  logRun(G); const eggSay = G.daily ? finishDaily(G, g, a, w) : '';
+  if (code !== undefined) { const o = save.code[code]; if (!o || g < o.g || (g === o.g && a > o.acc)) save.code[code] = { g, acc: a, wpm: w }; } else logRun(G);
+  const eggSay = G.daily ? finishDaily(G, g, a, w) : '';
   store();
-  const day = G.daily, [h, t] = day ? [e.end[g][0], eggSay] : story ? e.end[g] : [['นิ้วสอบผ่าน', 'นิ้วสอบซ่อม', 'นิ้วขอลาออก'][g], 'เจ๊ตื่นมาทันแจกประกาศนียบัตรพอดี ปุ่มที่ยังพลาดบ่อยจะอยู่ในห้องอบรมจนกว่าจะแม่น'];
+  const day = G.daily, [h, t] = day ? [e.end[g][0], eggSay] : story || code !== undefined ? e.end[g] : [['นิ้วสอบผ่าน', 'นิ้วสอบซ่อม', 'นิ้วขอลาออก'][g], 'เจ๊ตื่นมาทันแจกประกาศนียบัตรพอดี ปุ่มที่ยังพลาดบ่อยจะอยู่ในห้องอบรมจนกว่าจะแม่น'];
   const tip = G.race ? (G.lost ? 'รอบหน้าเฮียจะวิ่งตามความเร็วล่าสุดของคุณ' : '') : g === 0 ? '' : day ? 'ข่าวดีต้องแม่น 90% พิมพ์ช้าลงได้ นักข่าวรอไหว' : `ตอนจบ${g === 1 ? 'ดีที่สุดต้องแม่น 95%' : 'ที่ดีขึ้นต้องแม่น 85%'} พิมพ์ช้าลงได้ เจ๊ไม่รีบ`;
   const news = learntAll().filter((c) => !G0k.includes(c)).slice(0, 12);
   const G0 = G, rows = reviewRows(), left = Object.keys(save.done[L]).length < 9;
-  const next = story ? (i < 8 ? i + 1 : null) : left ? nextEp() : null; // after a drill, carry on with the course
+  const special = code !== undefined;
+  /* what Enter does next: [label, action] */
+  const next = special ? (code < CODE.length - 1 ? ['ตอนต่อไป', () => openCode(code + 1)] : null)
+    : story ? (i < 8 ? ['ตอนต่อไป', () => openEpisode(i + 1)] : L === 'en' && !save.code[0] ? ['ตอนพิเศษ เจ๊เขียนโค้ด', () => openCode(0)] : null)
+      : left && !courseLang ? [`เรียนตอนที่ ${nextEp() + 1}`, () => openEpisode(nextEp())] : null; // after a drill, carry on with the course
   setTimeout(() => {
     if (G !== G0) return;
     overlay(`<div class="thumb stage still ${g === 2 ? 'bad wreck woke' : ''}" style="${stageStyle(e, ...endLook(e, g))}">${sceneSVG(e.scene)}</div><div class="in"><h2>${h}</h2><p>${t}</p>
       <div class="nums"><div><b>${a}%</b>ถูกตั้งแต่ครั้งแรก</div><div><b>${w}</b>คำต่อนาที</div><div><b>${G.no}</b>ปุ่มที่พลาด</div></div>
       ${news.length ? `<p class="warn yes">จำได้แล้ว ${news.map((c) => `<b class="kc">${esc(show(c))}</b>`).join(' ')} ${save.board === 'auto' ? 'เจ๊เลยเอาตัวอักษรออกจากแป้นให้' : ''}</p>` : ''}${tip ? `<p class="warn">${tip}</p>` : ''}<h3 style="margin-top:12px">ใบประเมินพนักงานนิ้ว</h3><table class="rev">${rows}</table>
-      <div class="acts">${next !== null ? `<button class="btn" id="nx" data-main="end">${story ? 'ตอนต่อไป' : `เรียนตอนที่ ${next + 1}`} <kbd>Enter</kbd></button>` : '<button class="btn" id="hm" data-main="end">กลับหน้าแรก <kbd>Enter</kbd></button>'}<button class="btn alt" id="again" data-key="KeyR">เล่นอีกรอบ <kbd>R</kbd></button>${weak().length && (story || day) ? '<button class="btn alt" id="wk" data-key="KeyT">อบรมนิ้วที่พลาด <kbd>T</kbd></button>' : ''}${story || day ? '<button class="btn alt" id="pic" data-key="KeyS">เซฟรูปไปอวด <kbd>S</kbd></button>' : ''}</div></div>`);
-    if ($('#nx')) $('#nx').onclick = () => openEpisode(next); if ($('#hm')) $('#hm').onclick = renderHome;
-    $('#again').onclick = () => (day ? openDaily() : story ? openEpisode(i) : weak().length ? openWeak() : renderHome()); if ($('#wk')) $('#wk').onclick = openWeak;
-    if ($('#pic')) $('#pic').onclick = (ev) => shareCard({ label: day ? `ข่าวเจ๊ ${dayName(day.day)}${day.full ? '' : ' ฉบับมือใหม่'}` : `ตอนที่ ${i + 1} ${e.title}`, name: day ? 'daily' : i + 1, e, g, acc: a, wpm: w, miss: G0.no }, ev.currentTarget);
+      <div class="acts">${next ? `<button class="btn" id="nx" data-main="end">${next[0]} <kbd>Enter</kbd></button>` : '<button class="btn" id="hm" data-main="end">กลับหน้าแรก <kbd>Enter</kbd></button>'}<button class="btn alt" id="again" data-key="KeyR">เล่นอีกรอบ <kbd>R</kbd></button>${weak().length && (story || day || special) ? '<button class="btn alt" id="wk" data-key="KeyT">อบรมนิ้วที่พลาด <kbd>T</kbd></button>' : ''}${story || day || special ? '<button class="btn alt" id="pic" data-key="KeyS">เซฟรูปไปอวด <kbd>S</kbd></button>' : ''}</div></div>`);
+    if ($('#nx')) $('#nx').onclick = next[1]; if ($('#hm')) $('#hm').onclick = renderHome;
+    $('#again').onclick = () => (special ? openCode(code) : day ? openDaily() : story ? openEpisode(i) : weak().length ? openWeak() : renderHome()); if ($('#wk')) $('#wk').onclick = openWeak;
+    if ($('#pic')) $('#pic').onclick = (ev) => shareCard({ label: special ? `เจ๊เขียนโค้ด ตอนที่ ${code + 1}` : day ? `ข่าวเจ๊ ${dayName(day.day)}${day.full ? '' : ' ฉบับมือใหม่'}` : `ตอนที่ ${i + 1} ${e.title}`, name: special ? `code-${code + 1}` : day ? 'daily' : i + 1, e, g, acc: a, wpm: w, miss: G0.no }, ev.currentTarget);
   }, 750);
 }
 

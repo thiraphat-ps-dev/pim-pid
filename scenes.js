@@ -18,7 +18,7 @@ function box100(c) {
 /* letter with its ink box standing on (x, y), h tall */
 function L(c, x, y, h, fill, attr = '') {
   const b = box100(c), s = h / b.h;
-  return `<text class="gl" x="${(x - b.l * s).toFixed(1)}" y="${(y - (b.h - b.up) * s).toFixed(1)}" font-size="${(100 * s).toFixed(1)}" fill="${fill}" ${attr}>${c}</text>`;
+  return `<text class="gl" x="${(x - b.l * s).toFixed(1)}" y="${(y - (b.h - b.up) * s).toFixed(1)}" font-size="${(100 * s).toFixed(1)}" fill="${fill}" ${attr}>${c === '<' ? '&lt;' : c}</text>`;
 }
 const widthOf = (c, h) => (box100(c).w * h) / box100(c).h;
 const words = (t, x, y, s, fill = INK, attr = 'text-anchor="middle"') => `<text class="gl" x="${x}" y="${y}" font-size="${s}" fill="${fill}" ${attr}>${t}</text>`;
@@ -30,6 +30,7 @@ const RIG = {
   'ห': { eye: [0.21, 0.17], beak: [0.02, 0.22], top: [0.21, 0.01], face: -1 },
   g: { eye: [0.33, 0.2], beak: [0.02, 0.25], top: [0.45, 0.02], face: -1 },
   'ย': { eye: [0.22, 0.16], beak: [0.03, 0.24], top: [0.24, 0.02], face: -1 },
+  'ซ': { eye: [0.24, 0.24], beak: [0.03, 0.32], top: [0.3, 0.02], face: -1 },
   n: { eye: [0.25, 0.2], beak: [0.02, 0.28], top: [0.4, 0.03], face: -1 },
   'ป': { eye: [0.79, 0.12], beak: [0.98, 0.17], top: [0.79, 0.01], face: 1 },
   d: { eye: [0.79, 0.12], beak: [0.98, 0.17], top: [0.79, 0.01], face: 1 },
@@ -128,6 +129,13 @@ const SCENES = {
     ${rect(110, 206, 400, 18, INK, 3)}${rect(136, 220, 18, 44, INK)}${rect(466, 220, 18, 44, INK)}${rect(134, 172, 84, 34, YOLK, 3)}${words(tr('บอส', 'BOSS'), 176, 197, 22)}
     <g class="letter">${rect(500, 128, 84, 58, PAPER, 3)}<path d="M502 131L542 162 582 131" fill="none" stroke="${INK}" stroke-width="6"/></g>
     ${hen({ x: 640, y: 290, h: 164, leg: 0.28 })}`,
+
+  server: () => `${skyline([['{', -150, 230], [';', 60, 150], ['}', 480, 230], ['<', 900, 170]])}
+    <g class="blaze">${[[40, 128, RED], [128, 152, RED], [226, 134, RED], [318, 148, RED], [92, 112, YOLK], [186, 128, YOLK], [282, 118, YOLK]].map(([x, h, f], i) => `<g class="fl" style="animation-delay:-${i * 0.07}s">${L('ฟ', x, 190, h, f)}</g>`).join('')}</g>
+    ${[60, 172, 284].map((x, i) => `${actor(tr('ซ', 's'), { x: x + 8, y: 190, h: 96, fill: PAPER, leg: 0.12, cls: 'srv s' + i, beak: YOLK })}${rect(x - 8, 188, 102, 74, INK, 5)}${[0, 1, 2].map((k) => `<circle class="led" style="animation-delay:-${(i * 3 + k) * 0.23}s" cx="${x + 12 + k * 20}" cy="208" r="6" fill="${[YOLK, '#6fd0a0', YOLK][k]}"/>`).join('')}${rect(x + 6, 226, 74, 7, '#4a4238', 3)}`).join('')}
+    ${rect(430, 20, 212, 122, INK, 8)}<g class="up">${words('200 OK', 536, 84, 42, '#6fd0a0')}</g><g class="down">${words('500 !!', 536, 84, 46, RED)}</g>${rect(452, 108, 168, 12, '#4a4238', 6)}<g class="load">${rect(452, 108, 168, 12, YOLK, 6)}</g>
+    ${rect(520, 214, 176, 16, INK, 3)}${rect(536, 226, 16, 40, INK)}${rect(664, 226, 16, 40, INK)}<path d="M560 160L574 210H650V202H586L574 160Z" fill="${PAPER}"/>
+    ${hen({ x: 722, y: 290, h: 164, leg: 0.26 })}`,
 
   race: () => `<g class="crowd">${[...tr('ขคงชดตถทนบปผพฟมยรลวสห', 'abcdefijklmnopqstuvwx')].map((c, i) => `<g style="animation-delay:-${(i * 0.37) % 1}s">${L(c, -250 + i * 70, 150, 50, T)}<circle cx="${-236 + i * 70}" cy="112" r="6" fill="${PAPER}"/><circle cx="${-235 + i * 70}" cy="112" r="2.6" fill="${INK}"/></g>`).join('')}</g>
     ${rect(-900, 150, 2800, 14, PAPER)}<path d="M-900 262H1900" stroke="var(--wall)" stroke-width="6" stroke-dasharray="40 40"/>

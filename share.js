@@ -15,11 +15,11 @@ function fitLines(t, max, big) {
   const width = (s) => { pen.font = '700 100px Mitr, Thonburi, sans-serif'; return pen.measureText(s).width / 100; };
   const one = max / width(t); if (one >= 84) return { size: Math.min(big, one), lines: [t] };
   const at = [...t.matchAll(/ /g)].map((m) => [t.slice(0, m.index), t.slice(m.index + 1)]).sort((a, b) => Math.max(...a.map(width)) - Math.max(...b.map(width)))[0];
-  if (at && max / Math.max(...at.map(width)) >= 54) return { size: Math.min(big, max / Math.max(...at.map(width))), lines: at }; // break at a space before cutting between Thai words
+  if (at && max / Math.max(...at.map(width)) >= 54) return { size: Math.min(92, max / Math.max(...at.map(width))), lines: at }; // break at a space before cutting between Thai words
   const parts = window.Intl && Intl.Segmenter ? [...new Intl.Segmenter('th', { granularity: 'word' }).segment(t)].map((x) => x.segment) : t.split(/(?= )/);
   let best = [t], wide = Infinity;
   for (let k = 1; k < parts.length; k++) { const l = [parts.slice(0, k).join('').trim(), parts.slice(k).join('').trim()], w = Math.max(...l.map(width)); if (w < wide) { wide = w; best = l; } }
-  return { size: Math.min(big, max / wide), lines: best };
+  return { size: Math.min(92, max / wide), lines: best }; // two lines must clear the picture
 }
 function cardSVG({ label, e, g, acc, wpm, miss }, { css, fonts }) {
   const { size, lines } = fitLines(e.end[g][0], 940, 124), top = 176 + size * 0.82;

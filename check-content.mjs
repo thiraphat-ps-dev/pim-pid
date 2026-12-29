@@ -32,5 +32,15 @@ d.exports.DAILY.forEach((x, n) => {
   [['th', x[3]], ['en', x[4]]].forEach(([l, t]) => { const all = new Set([' ', ...EPISODES.flatMap((e) => [...e[l].drill, ...e[l].words, ...e[l].lines]).join('')]); const y = [...t.join('')].filter((c) => !all.has(c)); if (y.length) { bad++; console.log('daily', n, l, y.join(' ')); } });
   if (d.exports.DAILY[(n + 1) % d.exports.DAILY.length][0] === x[0]) console.log('note: same scene two days running', n);
 });
+const c = { exports: {} };
+new Function('module', readFileSync(new URL('./code.js', import.meta.url), 'utf8'))(c);
+const board = [...CHARS.en.base.join('') + CHARS.en.shift.join('')], typed = new Set();
+c.exports.CODE.forEach((x, n) => {
+  const t = [...x.drill, ...x.words, ...x.lines].join('');
+  [...t].forEach((k) => { typed.add(k); if (k !== ' ' && !board.includes(k)) { bad++; console.log('code', n + 1, 'not on the board:', k); } });
+  x.keys.split(' ').filter((k) => !t.includes(k)).forEach((k) => { bad++; console.log('code', n + 1, 'listed but never typed:', k); });
+});
+const missing = board.filter((k) => !/[a-z0-9]/i.test(k) && !typed.has(k));
+if (missing.length) { bad++; console.log('code never practises', missing.join(' ')); }
 console.log(bad ? bad + ' problems' : 'content ok');
 process.exit(bad ? 1 : 0);
