@@ -157,7 +157,7 @@ function openEpisode(i) {
   overlay(`<div class="in"><h2>${e.title}</h2><p>${e.intro}</p>
     ${nk.length ? `<div class="nk">${nk.map((x) => `<span class="k" style="--c:var(--f${KEYS[save.lang][x].finger})"><span>${esc(show(x))}</span></span>`).join('')}</div>` : ''}<p class="sub" style="margin-bottom:0">${e.note}</p>
     ${matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches ? '<p class="warn">บนมือถือแตะแป้นบนจอเล่นได้ แต่ถ้าอยากพิมพ์สัมผัสเป็นจริง ๆ ต้องใช้คีย์บอร์ดจริงนะ</p>' : ''}
-    <div class="acts"><button class="btn" data-main>ช่วยเจ๊เลย (กด Space)</button>${drill.length ? '<button class="btn alt" id="skip">ข้ามอุ่นนิ้ว</button>' : ''}</div></div>`);
+    <div class="acts"><button class="btn" data-main>ช่วยเจ๊เลย <kbd>Space</kbd></button>${drill.length ? '<button class="btn alt" id="skip" data-key="KeyS">ข้ามอุ่นนิ้ว <kbd>S</kbd></button>' : ''}</div></div>`);
   const go = (steps) => () => { closeOverlay(); run({ i, e, steps, race: e.race }); };
   $('[data-main]').onclick = go([...drill, ...rest]); if ($('#skip')) $('#skip').onclick = go(rest);
 }
@@ -169,7 +169,7 @@ function openWeak() {
   if (!best.length) return;
   shell(e.title, e, 'meeting');
   const mix = shuffle(best), steps = []; for (let k = 0; k < mix.length; k += 4) steps.push(['อบรม', mix.slice(k, k + 4).join(' ')]);
-  overlay(`<div class="in"><h2>ห้องอบรมนิ้ว</h2><p>วันนี้เน้น ${W.map((c) => esc(show(c))).join(' ')} โดยเฉพาะ เจ๊เป็นวิทยากร ซึ่งแปลว่าเจ๊จะหลับ</p><div class="acts"><button class="btn" data-main>เริ่มอบรม (กด Space)</button></div></div>`);
+  overlay(`<div class="in"><h2>ห้องอบรมนิ้ว</h2><p>วันนี้เน้น ${W.map((c) => esc(show(c))).join(' ')} โดยเฉพาะ เจ๊เป็นวิทยากร ซึ่งแปลว่าเจ๊จะหลับ</p><div class="acts"><button class="btn" data-main>เริ่มอบรม <kbd>Space</kbd></button></div></div>`);
   $('[data-main]').onclick = () => { closeOverlay(); run({ i: -1, e, steps }); };
 }
 const reach = () => { const d = Object.keys(save.done[save.lang]).map(Number); return Math.min(8, Math.max(-1, ...d) + 1); };
@@ -236,14 +236,15 @@ function paintEnd() {
   store();
   const [h, t] = story ? e.end[g] : [['นิ้วสอบผ่าน', 'นิ้วสอบซ่อม', 'นิ้วขอลาออก'][g], 'เจ๊ตื่นมาทันแจกประกาศนียบัตรพอดี ปุ่มที่ยังพลาดบ่อยจะอยู่ในห้องอบรมจนกว่าจะแม่น'];
   const tip = G.race ? (G.lost ? 'รอบหน้าเฮียจะวิ่งตามความเร็วล่าสุดของคุณ' : '') : g === 0 ? '' : `ตอนจบ${g === 1 ? 'ดีที่สุดต้องแม่น 95%' : 'ที่ดีขึ้นต้องแม่น 85%'} พิมพ์ช้าลงได้ เจ๊ไม่รีบ`;
-  const G0 = G, rows = reviewRows();
+  const G0 = G, rows = reviewRows(), left = Object.keys(save.done[L]).length < 9;
+  const next = story ? (i < 8 ? i + 1 : null) : left ? nextEp() : null; // after a drill, carry on with the course
   setTimeout(() => {
     if (G !== G0) return;
     overlay(`<div class="thumb stage still ${g === 2 ? 'bad wreck woke' : ''}" style="${stageStyle(e, [0, 0.45, 1][g], g === 2 && e.scene === 'lice' ? 0 : e.scene === 'race' ? 0.96 : 0.9, g === 2 ? 1 : 0.7)}">${sceneSVG(e.scene)}</div><div class="in"><h2>${h}</h2><p>${t}</p>
       <div class="nums"><div><b>${a}%</b>ถูกตั้งแต่ครั้งแรก</div><div><b>${w}</b>คำต่อนาที</div><div><b>${G.no}</b>ปุ่มที่พลาด</div></div>
       ${tip ? `<p class="warn">${tip}</p>` : ''}<h3 style="margin-top:12px">ใบประเมินพนักงานนิ้ว</h3><table class="rev">${rows}</table>
-      <div class="acts">${story && i < 8 ? '<button class="btn" id="nx">ตอนต่อไป</button>' : '<button class="btn" id="hm">กลับหน้าแรก</button>'}<button class="btn alt" id="again">เล่นอีกรอบ</button>${weak().length && story ? '<button class="btn alt" id="wk">อบรมนิ้วที่พลาด</button>' : ''}</div></div>`);
-    if ($('#nx')) $('#nx').onclick = () => openEpisode(i + 1); if ($('#hm')) $('#hm').onclick = renderHome;
+      <div class="acts">${next !== null ? `<button class="btn" id="nx" data-main>${story ? 'ตอนต่อไป' : `เรียนตอนที่ ${next + 1}`} <kbd>Space</kbd></button>` : '<button class="btn" id="hm" data-main>กลับหน้าแรก <kbd>Space</kbd></button>'}<button class="btn alt" id="again" data-key="KeyR">เล่นอีกรอบ <kbd>R</kbd></button>${weak().length && story ? '<button class="btn alt" id="wk" data-key="KeyT">อบรมนิ้วที่พลาด <kbd>T</kbd></button>' : ''}</div></div>`);
+    if ($('#nx')) $('#nx').onclick = () => openEpisode(next); if ($('#hm')) $('#hm').onclick = renderHome;
     $('#again').onclick = () => (story ? openEpisode(i) : weak().length ? openWeak() : renderHome()); if ($('#wk')) $('#wk').onclick = openWeak;
   }, 750);
 }
@@ -253,7 +254,7 @@ function openEggs() {
   const L = save.lang, r = reach(), e = { wall: '#83d8f0' };
   const pool = [...new Set(EPISODES.slice(0, r + 1).flatMap((x) => [...x[L].words, ...(L === 'en' ? [] : x[L].lines)]).join(' ').split(' '))].filter((w) => w.length > 1 && w.length < 11);
   shell('ไข่หล่น', e, null); $('#stage').classList.add('yard');
-  overlay(`<div class="in"><h2>ไข่หล่น</h2><p>พิมพ์คำบนไข่ให้จบก่อนถึงพื้น ไข่จะฟักเป็นลูกเจี๊ยบ ถึงพื้นเมื่อไรเป็นไข่ดาว ครบสามฟองปิดครัว</p><p class="sub" style="margin:0">พิมพ์ตัวแรกเพื่อเล็งไข่ กด Esc เพื่อเปลี่ยนฟอง</p><div class="acts"><button class="btn" data-main>รับไข่ (กด Space)</button></div></div>`);
+  overlay(`<div class="in"><h2>ไข่หล่น</h2><p>พิมพ์คำบนไข่ให้จบก่อนถึงพื้น ไข่จะฟักเป็นลูกเจี๊ยบ ถึงพื้นเมื่อไรเป็นไข่ดาว ครบสามฟองปิดครัว</p><p class="sub" style="margin:0">พิมพ์ตัวแรกเพื่อเล็งไข่ กด Esc เพื่อเปลี่ยนฟอง</p><div class="acts"><button class="btn" data-main>รับไข่ <kbd>Space</kbd></button></div></div>`);
   $('[data-main]').onclick = () => {
     closeOverlay(); G = fresh({ mode: 'egg', pool, eggs: [], score: 0, lost: 0, spawn: 0, t: 0, aim: null });
     let prev = performance.now();
@@ -309,7 +310,7 @@ function eggKey(code, ch, alt) {
 }
 function eggEnd() {
   G.over = true; hint(null); const L = save.lang, best = G.score > save.egg[L]; if (best) save.egg[L] = G.score; store();
-  overlay(`<div class="in"><h2>${best ? 'สถิติใหม่ ' : ''}${G.score ? `ลูกเจี๊ยบ ${G.score} ตัว` : 'ไม่มีลูกเจี๊ยบ มีแต่ไข่ดาว'}</h2><p>${G.score ? 'ทุกตัวคิดว่าคุณเป็นแม่ และทุกตัวหิว' : 'ร้านตามสั่งของเจ๊ขอบคุณสำหรับวัตถุดิบ'}</p><div class="nums"><div><b>${acc()}%</b>ถูกตั้งแต่ครั้งแรก</div><div><b>${save.egg[L]}</b>สถิติสูงสุด</div></div><div class="acts"><button class="btn" id="again">รับไข่อีกรอบ</button><button class="btn alt" id="hm">กลับหน้าแรก</button></div></div>`);
+  overlay(`<div class="in"><h2>${best ? 'สถิติใหม่ ' : ''}${G.score ? `ลูกเจี๊ยบ ${G.score} ตัว` : 'ไม่มีลูกเจี๊ยบ มีแต่ไข่ดาว'}</h2><p>${G.score ? 'ทุกตัวคิดว่าคุณเป็นแม่ และทุกตัวหิว' : 'ร้านตามสั่งของเจ๊ขอบคุณสำหรับวัตถุดิบ'}</p><div class="nums"><div><b>${acc()}%</b>ถูกตั้งแต่ครั้งแรก</div><div><b>${save.egg[L]}</b>สถิติสูงสุด</div></div><div class="acts"><button class="btn" id="again" data-main>รับไข่อีกรอบ <kbd>Space</kbd></button><button class="btn alt" id="hm">กลับหน้าแรก</button></div></div>`);
   $('#again').onclick = openEggs; $('#hm').onclick = renderHome;
 }
 
@@ -331,9 +332,11 @@ addEventListener('keydown', (e) => {
   }
   if (e.key === 'Escape') { if (G?.mode === 'egg' && !G.over && G.aim) { G.aim.n = 0; G.aim = null; eggView(); } else renderHome(); return; }
   const o = $('.over');
-  if (o) { // space starts; ignore keys still being typed when a result card appears
-    if (e.code === 'Space' && performance.now() - shownAt < 700) e.preventDefault();
-    else if (e.code === 'Space' && !e.repeat && !o.contains(document.activeElement)) { e.preventDefault(); $('[data-main]', o)?.click(); }
+  if (o) { // cards run on Space / Enter plus the letter shown on each button
+    const main = e.code === 'Space' || e.code === 'Enter', b = main ? $('[data-main]', o) : $(`[data-key="${e.code}"]`, o);
+    if (!b || (main && o.contains(document.activeElement))) return; // a focused button handles its own press
+    e.preventDefault();
+    if (!e.repeat && performance.now() - shownAt > 600) b.click(); // swallow keys still being typed when the card appears
     return;
   }
   if (document.activeElement?.closest?.('.top') && (e.code === 'Space' || e.code === 'Enter')) return;
