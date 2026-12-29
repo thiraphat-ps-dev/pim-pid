@@ -74,8 +74,8 @@ const newChars = (e) => {
 };
 function heroArt() {
   const cols = [0, 1, 2, 3, 3, 5, 5, 6, 7, 8], home = [...CHARS[save.lang].base[2]];
-  const keys = cols.map((f, i) => `<g class="hk ${i === 1 ? 'pk' : ''}"><rect x="${-14 + i * 62}" y="372" width="56" height="60" rx="6" fill="${INK}"/><text x="${14 + i * 62}" y="412" text-anchor="middle" class="rd" font-size="30" fill="var(--f${f})">${esc(show(home[i]).toUpperCase())}</text></g>`).join('');
-  return `<svg viewBox="0 0 600 444" aria-hidden="true">${keys}${hen({ x: 180, y: 372, h: 262, leg: 0.26, cls: 'star pecker' })}</svg>`;
+  const keys = cols.map((f, i) => `<g class="hk ${i === 1 ? 'pk' : ''}" style="animation-delay:-${performance.now() % 2800}ms"><rect x="${-14 + i * 62}" y="372" width="56" height="60" rx="6" fill="${INK}"/><text x="${14 + i * 62}" y="412" text-anchor="middle" class="rd" font-size="30" fill="var(--f${f})">${esc(show(home[i]).toUpperCase())}</text></g>`).join('');
+  return `<svg viewBox="0 0 600 444" aria-hidden="true">${keys}${hen({ x: 180, y: 372, h: 262, leg: 0.26, cls: 'star', mood: 'pecker' })}</svg>`;
 }
 function renderHome() {
   if (courseLang) { save.lang = courseLang; courseLang = null; }
@@ -99,6 +99,7 @@ function renderHome() {
   <div><h2>ห้องอบรมนิ้ว</h2><p>${weak().length ? `นิ้วพลาดบ่อยที่ ${weak().map((c) => `<b class="kc">${esc(show(c))}</b>`).join(' ')} เรียกมาอบรมก่อนประเมินโบนัส` : 'เล่นสักตอนก่อน แล้วเจ๊จะรู้ว่านิ้วไหนแอบอู้'}</p><button class="btn alt" id="weak" ${weak().length ? '' : 'disabled style="opacity:.5;cursor:default"'}>เรียกมาอบรม</button></div></div>
   ${count || save.daily.total ? '' : dailyHTML()}${reportHTML()}${backupHTML()}
   <footer>ไม่ต้องเปลี่ยนภาษาแป้นพิมพ์ในเครื่อง เว็บอ่านจากตำแหน่งปุ่มเอง ภาษาไทยใช้ผังเกษมณี สถิติเก็บไว้ในเบราว์เซอร์นี้เท่านั้น</footer></main>`;
+  wake(home);
   $$('[data-lang]').forEach((b) => (b.onclick = () => { save.lang = b.dataset.lang; store(); renderHome(); $(`[data-lang=${save.lang}]`).focus(); }));
   $$('[data-ep]').forEach((b) => (b.onclick = () => openEpisode(+b.dataset.ep)));
   $('#daily').onclick = openDaily; $$('[data-sp]').forEach((b) => (b.onclick = () => openSpecial(b.dataset.sp, +b.dataset.ch))); wireCharts(history30()); wireBackup();
@@ -125,7 +126,7 @@ function shell(title, ep, scene) {
   <div class="type"><div class="line" id="line"></div><div class="hint" id="hint"></div></div>
   <div class="board" data-mode="${save.board}" aria-hidden="true">${ROWS.map((row, r) => `<div class="kr">${r === 3 ? sh('Left', 0) : ''}${row.map((k, c) => key(k, r, c)).join('')}${r === 3 ? sh('Right', 8) : ''}</div>`).join('')}<div class="kr"><button tabindex="-1" class="k space" data-code="Space" style="--c:var(--f4)"></button></div>
   <div class="crew">${[0, 1, 2, 3, 4, 4, 5, 6, 7, 8].map((f, i) => `<div class="fg ${i === 4 ? 'gap' : ''}" data-f="${f}" data-i="${i}" style="--c:var(--f${f});--h:${[52, 62, 68, 63, 46, 46, 63, 68, 62, 52][i]}px">${face}</div>`).join('')}</div></div>`;
-  $('#back').onclick = renderHome;
+  wake(play); $('#back').onclick = renderHome;
   const lab = () => { $('#bm').textContent = (innerWidth < 600 ? { auto: 'แป้นอัตโนมัติ', show: 'แป้นโชว์', blank: 'แป้นซ่อน' } : { auto: 'แป้น: ซ่อนตัวที่จำได้', show: 'แป้น: โชว์หมด', blank: 'แป้น: ซ่อนหมด' })[save.board]; fade(); $('#snd').textContent = save.sound ? 'ปิดเสียง' : 'เปิดเสียง'; $('.board').dataset.mode = save.board; };
   $('#bm').onclick = (e) => { save.board = { auto: 'show', show: 'blank', blank: 'auto' }[save.board]; store(); lab(); hint(G?.want); e.target.blur(); };
   $('#snd').onclick = (e) => { save.sound = !save.sound; store(); lab(); e.target.blur(); };
@@ -299,7 +300,7 @@ function storyKey(code, ch, alt) {
   const want = G.want;
   if (ch === want || alt === want) {
     if (!G.missed) { tally(want, true); realTally('ok'); G.streak++; }
-    G.missed = false; G.typed++; realTally('typed'); G.pos++; glide(); snd.ok(); flash('peck', 90); setDanger(G.danger - 0.012);
+    G.missed = false; G.typed++; realTally('typed'); G.pos++; glide(); snd.ok(); flash('peck', 90); nudge(G.text[G.pos - 1] === ' '); setDanger(G.danger - 0.012);
     if (G.streak && G.streak % 30 === 0) { say(pick(SAY.streak)); flash('cheer', 420); }
     if (G.pos >= G.text.length) { if (nextLine()) return; } else paint();
   } else {
@@ -420,7 +421,7 @@ function eggKey(code, ch, alt) {
     if (!q.miss) tally(q.chars[q.n], true); q.miss = false; q.n++; snd.ok();
     if (q.n >= q.chars.length) {
       G.eggs.splice(G.eggs.indexOf(q), 1); q.el.remove(); G.aim = null; G.score++; snd.cluck();
-      const c = document.createElement('div'); c.className = 'chick'; c.innerHTML = chickSVG(); c.style.left = clamp(q.x, 4, $('#stage').clientWidth - 48) + 'px'; c.style.animationDelay = -Math.random() + 's'; $('#stage').append(c);
+      const c = document.createElement('div'); c.className = 'chick'; c.innerHTML = chickSVG(); setTimeout(() => wake()); c.style.left = clamp(q.x, 4, $('#stage').clientWidth - 48) + 'px'; c.style.animationDelay = -Math.random() + 's'; $('#stage').append(c);
       const all = $$('.chick'); if (all.length > 24) all[0].remove();
       if (G.score % 10 === 0) say(`${G.score} ตัวแล้ว ใครจะเลี้ยงล่ะเนี่ย`);
     }
@@ -435,7 +436,7 @@ function eggEnd() {
 
 /* ---------- overlay + input ---------- */
 let shownAt = 0;
-function overlay(html) { closeOverlay(); const d = document.createElement('div'); d.className = 'over'; d.innerHTML = `<div class="card" role="dialog" aria-modal="true">${html}</div>`; play.style.position = 'relative'; play.append(d); shownAt = performance.now(); }
+function overlay(html) { closeOverlay(); const d = document.createElement('div'); d.className = 'over'; d.innerHTML = `<div class="card" role="dialog" aria-modal="true">${html}</div>`; play.style.position = 'relative'; play.append(d); wake(d); shownAt = performance.now(); }
 function closeOverlay() { $('.over')?.remove(); document.activeElement?.blur(); }
 function press(code, shift, alt) {
   const ch = charFrom(code, shift); if (!G || G.over || $('.over') || ch === null) return;

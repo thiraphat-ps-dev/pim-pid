@@ -48,7 +48,7 @@ function gooseView() {
 function gooseKey(code, ch, alt) {
   G.go = true;
   if (ch === G.want || alt === G.want) {
-    if (!G.miss) tally(G.want, true); G.miss = false; G.n++; G.gap = Math.max(0, G.gap - 1 / GAP); snd.ok(); flash('peck', 90);
+    if (!G.miss) tally(G.want, true); G.miss = false; G.n++; G.gap = Math.max(0, G.gap - 1 / GAP); snd.ok(); flash('peck', 90); nudge(false);
     if (G.n >= [...G.list[0]].length) { const gold = (G.score + 1) % 8 === 0; G.score++; G.n = 0; G.list.shift(); gooseWord(); if (gold) { G.gap = Math.max(0, G.gap - 0.35); snd.cluck(); flash('cheer', 420); say(pick(['ห่านลื่นใบเสร็จ', 'ห่านหยุดนับเงินทอน', 'ห่านสะดุดดอกเบี้ยตัวเอง']), 1800); } }
   } else { if (!G.miss) tally(G.want, false); G.miss = true; G.gap = Math.min(1, G.gap + 0.05); badKey(code, ch); }
   gooseView();
@@ -80,7 +80,7 @@ function argueView() { G.want = [...G.ans][G.n]; $('#line').innerHTML = clusterM
 function argueKey(code, ch, alt) {
   if (G.pause > 0 || !G.want) return;
   if (ch === G.want || alt === G.want) {
-    if (!G.miss) tally(G.want, true); G.miss = false; G.n++; snd.ok(); flash('peck', 90);
+    if (!G.miss) tally(G.want, true); G.miss = false; G.n++; snd.ok(); flash('peck', 90); nudge(false);
     if (G.n >= [...G.ans].length) { G.score++; snd.cluck(); flash('cheer', 420); G.pause = 0.9; G.want = null; hint(null); $('.nag span').innerHTML = pick(['...', 'หืม', 'เดี๋ยวนะ', 'ใครสอนให้พูดแบบนี้']); if (G.score % 5 === 0 && G.lost) { G.lost--; $('#stage').style.setProperty('--d', (G.lost / 3).toFixed(2)); say('ยายใจอ่อน คืนให้หนึ่งแต้ม', 1600); } $('#line').classList.add('hush'); return argueStat(); }
   } else { if (!G.miss) tally(G.want, false); G.miss = true; badKey(code, ch); }
   argueView();

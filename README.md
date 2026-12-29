@@ -22,6 +22,6 @@ A silly touch-typing course in Thai (Kedmanee) and English (QWERTY). Je Jik is a
 - Three arcade games: Egg Drop, Goose Chase (every letter is a step away from the debt collector) and Arguing with Granny (answer before she finishes)
 - Reads physical key positions, so there is no need to switch the OS keyboard language
 
-The whole cast is typography: every character is the first letter of its own name (ก is the hen, ห the goose, ฟ is fire; English lessons use h, g and F). It is drawn as live SVG text in `scenes.js`, with faces placed from measured glyph boxes.
+The whole cast is typography: every character is the first letter of its own name (ก is the hen, ห the goose, ฟ is fire; English lessons use h, g and F). Scenes are SVG in `scenes.js`. `rubber.js` traces each letter once into points and bends them every frame, so the cast can stretch, squash, droop and panic; each role has its own mood. With reduced motion switched on, everyone stands still.
 
 No build step: open `index.html`. Progress stays in `localStorage`. Lessons live in `content.js`, daily stories in `daily.js`, season 2 in `season2.js`, the specials in `specials.js`, the warm-up and helper in `start.js` and the newer games in `games.js`; after editing them run `node check-content.mjs`, which fails if a line needs a key that has not been taught yet.

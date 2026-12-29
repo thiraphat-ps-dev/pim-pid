@@ -24,7 +24,7 @@ function fitLines(t, max, big) {
 function cardSVG({ label, e, g, acc, wpm, miss }, { css, fonts }) {
   const { size, lines } = fitLines(e.end[g][0], 940, 124), top = 176 + size * 0.82;
   const text = (t, x, y, s, fill, w = 700, a = 'start') => `<text x="${x}" y="${y}" font-family="Mitr" font-weight="${w}" font-size="${s}" fill="${fill}" text-anchor="${a}">${esc(String(t))}</text>`;
-  const scene = sceneSVG(e.scene).replace('class="set set-', 'x="0" y="412" width="1080" height="360" overflow="visible" class="set-').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
+  const scene = sceneSVG(e.scene, ((q) => ({ d: q[0], p: q[1], r: q[2] ?? 0.5, bad: g === 2, woke: g === 2 }))(endLook(e, g))).replace('class="set set-', 'x="0" y="412" width="1080" height="360" overflow="visible" class="set-').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
   const stat = (n, label, x) => text(n, x, 890, 84, PAPER) + text(label, x, 934, 30, '#b9ae98', 500);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080"><style><![CDATA[${fonts}\n${css}]]></style>
     <rect width="1080" height="1080" fill="${e.wall}"/><rect y="702" width="1080" height="378" fill="${INK}"/>

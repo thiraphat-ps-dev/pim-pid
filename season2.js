@@ -60,18 +60,18 @@ Object.assign(SCENES, {
   live: () => `${skyline([[tr('ข', 'S'), -170, 200], [tr('า', 'A'), 20, 200], [tr('ย', 'L'), 420, 200], [tr('ไ', 'E'), 880, 200]])}
     <path d="M176 230L120 300M176 230V300M176 230L232 300" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>${rect(86, 14, 180, 226, INK, 18)}${rect(98, 34, 156, 186, PAPER, 4)}
     ${rect(110, 46, 62, 28, RED, 4)}${words(tr('สด', 'LIVE'), 141, 67, 20, PAPER)}<g class="up">${words(tr('คนดูแสนคน', '100k here'), 176, 112, 23)}</g><g class="down">${words(tr('คนดู ๒ คน', '2 viewers'), 176, 112, 23, RED)}</g>${words(tr('ห่าน: ลดได้ไหม', 'goose: discount?'), 176, 156, 16)}${words(tr('ยาย: กดออกยังไง', 'granny: exit?'), 176, 186, 16)}
-    ${hearts(310, 210)}${hen({ x: 480, y: 290, h: 174, leg: 0.26 })}
+    ${hearts(310, 210)}${hen({ x: 480, y: 290, h: 174, leg: 0.26, mood: 'sell' })}
     ${rect(700, 214, 210, 18, INK, 4)}${rect(720, 230, 14, 40, INK)}${rect(876, 230, 14, 40, INK)}${[736, 782, 828, 874].map((x) => egg(x, 214, 0.8)).join('')}${[759, 805, 851].map((x) => egg(x, 176, 0.8)).join('')}`,
 
   ghost: () => `${[0, 1, 2].map((i) => `${rect(400 + i * 190, 40, 124, 216, T, 4)}${words(tr(['๔๐๓', '๔๐๔', '๔๐๕'][i], ['403', '404', '405'][i]), 462 + i * 190, 84, 26, 'var(--wall)')}<circle cx="${506 + i * 190}" cy="160" r="7" fill="var(--wall)"/>`).join('')}
     <path d="M300-60V28" stroke="${INK}" stroke-width="7"/><g class="lamp"><path d="M262 60Q300-2 338 60Z" fill="${INK}"/><path d="M270 60H330L400 256H200Z" fill="${YOLK}" opacity=".32"/><circle cx="300" cy="62" r="13" fill="${YOLK}"/></g>
-    <g class="ghosty"><g class="hover">${actor(tr('ผ', 'B'), { x: 60, y: 244, h: 176, fill: PAPER, leg: 0, beak: 'none', eyeR: 27 })}<path d="M112 176q24-14 42 6" stroke="${PAPER}" stroke-width="0" fill="none"/></g></g>
+    <g class="ghosty"><g class="hover">${actor(tr('ผ', 'B'), { x: 60, y: 244, h: 176, fill: PAPER, leg: 0, beak: 'none', eyeR: 27, wing: false, mood: 'ghost' })}</g></g>
     ${bubble(20, 6, 188, tr('ขอรหัสไวไฟ', 'wifi please?'), 23)}
-    ${hen({ x: 610, y: 292, h: 164, leg: 0.24, cls: 'star tiptoe' })}`,
+    ${hen({ x: 610, y: 292, h: 164, leg: 0.24, mood: 'scared' })}`,
 
   gym: () => `${skyline([[tr('ฟ', 'G'), -160, 200], [tr('ิ', ''), 0, 0], [tr('ต', 'Y'), 60, 200], [tr('ก', 'M'), 780, 200]].filter((x) => x[0] && x[2]))}
-    ${actor(C.boss(), { x: 130, y: 290, h: 150, fill: PAPER, hat: 'cap', leg: 0.24, brow: 'mad', beak: YOLK })}${bubble(214, 10, 156, tr('อีกที!', 'one more!'), 24)}
-    ${hen({ x: 520, y: 300, h: 158, leg: 0.24 })}
+    ${actor(C.boss(), { x: 130, y: 290, h: 150, fill: PAPER, hat: 'cap', leg: 0.24, brow: 'mad', beak: YOLK, mood: 'coach', hold: 'finger' })}${bubble(214, 10, 156, tr('อีกที!', 'one more!'), 24)}
+    ${hen({ x: 520, y: 300, h: 158, leg: 0.24, mood: 'lift' })}
     <g class="lift">${rect(404, 62, 400, 12, INK, 6)}${rect(432, 20, 26, 96, RED, 6)}${rect(406, 32, 22, 72, RED, 6)}${rect(752, 20, 26, 96, RED, 6)}${rect(782, 32, 22, 72, RED, 6)}</g>
     ${rect(850, 170, 12, 90, INK)}${rect(836, 160, 40, 16, INK, 4)}${words(tr('น้ำ', 'H2O'), 856, 146, 20)}`,
 
@@ -79,25 +79,24 @@ Object.assign(SCENES, {
     <g class="plane"><g class="steam">${words(tr('ปุ๊', 'puff'), 850, 120, 30, PAPER)}${words(tr('แค่ก', 'cough'), 900, 170, 26, PAPER)}</g>
     <path d="M740 110L820 30H862L840 130Z" fill="${RED}"/><path d="M190 158Q196 108 280 104H800Q850 106 850 140 846 196 760 200H280Q200 200 190 158Z" fill="${PAPER}"/><path d="M206 138Q220 116 262 114V142Z" fill="${INK}"/>
     ${[330, 400, 470, 610, 680].map((x) => rect(x, 124, 36, 34, INK, 10)).join('')}<path d="M430 178H620L540 262H476Z" fill="${RED}"/>${words(tr('ไก่แอร์', 'HEN AIR'), 730, 186, 22)}
-    ${hen({ x: 470, y: 106, h: 104, leg: 0.06 })}</g>`,
+    ${hen({ x: 470, y: 106, h: 104, leg: 0.14, mood: 'windy' })}</g>`,
 
   date: () => `${skyline([[tr('ร', 'L'), -140, 200], [tr('ั', ''), 0, 0], [tr('ก', 'O'), 60, 200], [tr('น', 'V'), 420, 180], [tr('ะ', 'E'), 860, 200]].filter((x) => x[0] && x[2]))}
-    ${actor(C.duck(), { x: 60, y: 290, h: 1, fill: 'none', leg: 0, beak: 'none', eyeR: 0 })}
-    ${actor(C.rival(), { x: 130, y: 288, h: 156, fill: RED, hat: 'comb', tail: RED, legs: YOLK, beak: YOLK, leg: 0.22 })}
+    ${actor(C.rival(), { x: 130, y: 288, h: 156, fill: RED, hat: 'comb', tail: RED, legs: YOLK, beak: YOLK, leg: 0.22, mood: 'flirt' })}
     <g class="bill"><path d="M430 200V12l12 10 12-10 12 10 12-10 12 10 12-10 12 10V200Z" fill="${PAPER}"/>${[40, 66, 92, 118, 144, 170].map((y, i) => rect(444, y, i % 2 ? 40 : 58, 8, i === 5 ? RED : '#cfc7b2', 2)).join('')}</g>
     ${rect(330, 200, 270, 16, INK, 5)}${rect(456, 214, 18, 50, INK)}${rect(362, 160, 14, 40, RED, 2)}<path class="flame" d="M369 156C355 142 367 134 369 120 381 134 383 144 369 156Z" fill="${YOLK}"/><ellipse cx="562" cy="196" rx="30" ry="7" fill="${PAPER}"/>
-    ${hearts(520, 90)}${hen({ x: 660, y: 290, h: 164, leg: 0.26 })}`,
+    ${hearts(520, 90)}${hen({ x: 660, y: 290, h: 164, leg: 0.26, mood: 'bored' })}`,
 
   space: () => `${[[60, 40, 26], [300, 24, 20], [560, 60, 24], [900, 40, 28], [-120, 90, 30], [1060, 100, 24], [420, 110, 16]].map(([x, y, h]) => L(tr('ด', 'S'), x, y + h, h, T)).join('')}
     <circle cx="120" cy="86" r="54" fill="#2f7fd6"/><path d="M84 60q30-22 48 2 20 14-6 26-10 22-30 4-22-10-12-32ZM140 112q24-14 26 4-12 16-26-4Z" fill="#6fd0a0"/>
     <ellipse cx="480" cy="330" rx="3200" ry="84" fill="${PAPER}"/><g fill="#d9d2be"><ellipse cx="250" cy="286" rx="46" ry="10"/><ellipse cx="560" cy="306" rx="60" ry="9"/><ellipse cx="900" cy="280" rx="38" ry="8"/></g>
     <path d="M800 250V120Q804 60 842 34 880 60 884 120V250Z" fill="${RED}"/><path d="M800 190L766 262H800ZM884 190L918 262H884Z" fill="${INK}"/><circle cx="842" cy="124" r="20" fill="${YOLK}" stroke="${INK}" stroke-width="7"/>
     ${rect(384, 128, 8, 134, INK, 3)}<path d="M392 130H480V186H392Z" fill="${INK}"/>${egg(436, 180, 0.72, YOLK)}
-    <g class="ufo">${actor(C.goose(), { x: 236, y: 66, h: 74, fill: PAPER, leg: 0, hat: 'bowler', brow: 'mad' })}<ellipse cx="262" cy="76" rx="104" ry="24" fill="${INK}"/>${[190, 238, 286, 334].map((x) => `<circle cx="${x}" cy="78" r="7" fill="${YOLK}"/>`).join('')}</g>
-    ${hen({ x: 590, y: 296, h: 150, leg: 0.26, extra: (w, top, u) => `<circle cx="${w * 0.4}" cy="${top + 34 * u}" r="${92 * u}" fill="${PAPER}" opacity=".32"/>` })}`,
+    <g class="ufo">${actor(C.goose(), { x: 236, y: 66, h: 74, fill: PAPER, leg: 0, hat: 'bowler', brow: 'mad', mood: 'driver', hold: 'bill' })}<ellipse cx="262" cy="76" rx="104" ry="24" fill="${INK}"/>${[190, 238, 286, 334].map((x) => `<circle cx="${x}" cy="78" r="7" fill="${YOLK}"/>`).join('')}</g>
+    ${hen({ x: 590, y: 296, h: 150, leg: 0.26, mood: 'moon', extra: ([x, y], u) => `<circle cx="${x + 14 * u}" cy="${y + 6 * u}" r="${92 * u}" fill="${PAPER}" opacity=".32"/>` })}`,
 
   argue: () => `${skyline([[tr('บ', 'H'), -160, 200], [tr('า', 'O'), 40, 200], [tr('น', 'M'), 420, 200], [tr('ย', 'E'), 900, 200]])}
-    ${hen({ x: 130, y: 292, h: 150, leg: 0.28 })}
-    ${rect(560, 236, 330, 22, RED, 8)}<g class="shout">${actor(C.granny(), { x: 640, y: 288, h: 196, fill: PAPER, hat: 'bun', specs: true, brow: 'mad', leg: 0.16, cls: 'awake' })}</g><g class="steam">${words(tr('ฮึ่ม', 'HMPH'), 880, 84, 38, RED)}</g>`,
+    ${hen({ x: 130, y: 292, h: 150, leg: 0.28, mood: 'cheeky' })}
+    ${rect(560, 236, 330, 22, RED, 8)}<g class="shout">${actor(C.granny(), { x: 640, y: 288, h: 196, fill: PAPER, hat: 'bun', specs: true, brow: 'mad', leg: 0.16, mood: 'scold', hold: 'finger' })}</g><g class="steam">${words(tr('ฮึ่ม', 'HMPH'), 880, 84, 38, RED)}</g>`,
 });
 if (typeof module !== 'undefined') module.exports = { SEASON2 };

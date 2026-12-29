@@ -178,7 +178,7 @@ main>.s2h{margin-top:44px}
 .egg.aim{background:var(--go);z-index:3}
 .splat{position:absolute;bottom:8px;width:92px;height:34px;border-radius:50%;background:var(--paper);z-index:1}
 .splat::after{content:'';position:absolute;left:30px;top:6px;width:32px;height:20px;border-radius:50%;background:var(--go)}
-.chick{position:absolute;bottom:14px;width:42px;z-index:1;animation:hop .5s infinite alternate ease-in-out}
+.chick{position:absolute;bottom:14px;width:42px;z-index:1}
 @keyframes hop{to{transform:translateY(-9px)}}
 
 /* season 2 */
@@ -191,38 +191,22 @@ main>.s2h{margin-top:44px}
 
 /* cast */
 .gl{font-family:var(--disp);font-weight:700}.rd{font-family:var(--read);font-weight:700}
-.lid{clip-path:inset(0 0 100% 0);transition:clip-path .2s}.set-meeting .star .lid{clip-path:inset(0 0 calc(75% - var(--d)*75%) 0)}
-.beak-low{transform:rotate(0);transition:transform .12s}
-.stage.bad .star .beak-low,.stage.bad .star.bird .beak-low{transform:rotate(-26deg)}
-.stage.bad .star .pupil{transform:scale(.55)}
-.tail{transition:transform .14s}.stage.bad .star .tail{transform:rotate(24deg)}
-.bird{transition:transform .08s}
-.stage.peck .star{transform:rotate(-5deg) translateY(3px)}
-.stage.cheer .star{animation:jump .4s}
-@keyframes jump{40%{transform:translateY(-34px)}}
-.set .asleep .lid,.granny .lid{clip-path:none}
-.asleep{animation:nod 2.6s infinite ease-in-out}.s2{animation-delay:-1.1s}.nod .torso{animation:nod 2.6s infinite ease-in-out}
-@keyframes nod{50%{transform:rotate(4deg)}}
+.bird{cursor:pointer}
+.sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 4.6s infinite alternate ease-in-out}@keyframes sway{from{transform:skewX(-3.5deg) scaleY(.985)}to{transform:skewX(3.5deg) scaleY(1.025)}}
 .zzz{opacity:calc(var(--d)*2.2 - .4);transition:opacity .3s}
 .louse{transition:transform .7s ease-in,opacity .5s .3s;transform:translateY(calc(clamp(0,(var(--p)*8.2 - var(--i))*99,1)*-420px))}
 .bop{animation:bop .45s infinite alternate ease-in-out}@keyframes bop{from{transform:rotate(-9deg)}to{transform:rotate(9deg) translateY(-7px)}}
 .party{opacity:0}.stage.bad .party,.stage.wreck .party{opacity:1}
-.run .l1,.run .l2{animation:leg .17s infinite alternate linear}.run .l2{animation-direction:alternate-reverse}
-@keyframes leg{from{transform:rotate(-34deg)}to{transform:rotate(34deg)}}
-.run .torso{animation:bob .17s infinite alternate}@keyframes bob{to{transform:translateY(-8px)}}
 .scroll{animation:scr 9s infinite linear}.scroll.fast{animation:scr2 .5s infinite linear}
 @keyframes scr{to{transform:translateX(640px)}}@keyframes scr2{to{transform:translateX(104px)}}
 .chaser{transform:translateX(calc(150px - var(--d)*210px));transition:transform .4s}
-.trip{transition:transform .12s;transform-origin:360px 288px}.stage.bad .trip{transform:rotate(-16deg)}
 .walker{transform:translateX(calc(var(--p)*-730px));transition:transform .25s}
-.tiptoe .torso{animation:nod 1s infinite}
-.stage.woke .granny .lid{clip-path:inset(0 0 100% 0)}
 .alarm{opacity:0}.stage.woke .alarm{opacity:1}.stage.woke .snore{opacity:0}
 .snore{animation:hop 1.3s infinite alternate}.rock{animation:rk 1.7s infinite alternate ease-in-out;transform-origin:470px 280px}@keyframes rk{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
 .fire{transform-origin:375px 200px;transform:scale(calc(.8 + var(--d)*.45),calc(.55 + var(--d)*.8));transition:transform .25s}
 .fl{animation:flick .16s infinite alternate;transform-origin:375px 200px}@keyframes flick{to{transform:skewX(5deg) scaleY(1.1)}}
 
-.clerk .lid{clip-path:inset(0 0 calc(85% - var(--d)*85%) 0)}.sheet{opacity:clamp(0,calc(var(--d)*9 - var(--i)),1);transition:opacity .2s}.lunch{opacity:clamp(0,calc(var(--d)*8 - 5.4),1);transition:opacity .2s}
+.sheet{opacity:clamp(0,calc(var(--d)*9 - var(--i)),1);transition:opacity .2s}.lunch{opacity:clamp(0,calc(var(--d)*8 - 5.4),1);transition:opacity .2s}
 .queue{transform:translateX(calc(var(--p)*-34px));transition:transform .3s}
 .blaze{transform-origin:200px 190px;transform:scaleY(calc(.4 + var(--d)*.65));opacity:calc(var(--d)*7 - 1);transition:transform .25s,opacity .25s}.blaze .fl{transform-origin:200px 190px}
 .up{opacity:calc(1 - var(--d)*4 + .8)}.down{opacity:calc(var(--d)*4 - 1.2)}.load{transform-origin:452px 0;transform:scaleX(var(--p));transition:transform .2s}
@@ -233,14 +217,12 @@ main>.s2h{margin-top:44px}
 .clock{transform-origin:170px 92px;transform:rotate(calc(var(--p)*720deg));transition:transform .3s}
 .drops g{animation:drip 1.2s infinite linear}@keyframes drip{to{transform:translateY(120px)}}
 .foam{transform:translateY(calc(22px - var(--d)*52px));transition:transform .4s}
-.mad{clip-path:inset(calc(100% - var(--d)*100%) 0 0 0);transition:clip-path .3s}.boss .lid{clip-path:inset(0 0 calc(60% + var(--d)*40%) 0)}
 .steam{opacity:calc(var(--d)*2 - .7);animation:hop .25s infinite alternate}
 .letter{transform:translate(calc(var(--p)*-90px),calc(var(--p)*18px));transition:transform .3s}
 .crowd g{animation:hop .4s infinite alternate}
 .racer{transform:translateX(calc(var(--p)*-690px));transition:transform .2s}.rival{transform:translateX(calc(var(--r)*-690px))}
-.pecker .torso{animation:pk 2.8s infinite;transform-origin:120px -60px}@keyframes pk{0%,56%,70%,84%,100%{transform:none}63%,77%{transform:rotate(-15deg) translateY(12px)}}
 .pk{animation:pkk 2.8s infinite}@keyframes pkk{0%,58%,70%,72%,84%,100%{transform:none}64%,78%{transform:translateY(9px)}}
-.thumb *,.still *{animation:none!important}
+.thumb:not(.on) *,.still *{animation:none!important}
 .still .louse{opacity:calc(1 - clamp(0,(var(--p)*8.2 - var(--i))*99,1))}
 @media(max-width:860px){.hero-in{grid-template-columns:1fr}.start{padding-bottom:8px}.hero-art{max-width:460px}.eps{grid-template-columns:1fr 1fr}.extra,.charts,.news,.special,.keep{grid-template-columns:1fr}.top .stat.spd{display:none}}
 @media(max-width:600px){.chs{grid-template-columns:1fr}.eps{grid-template-columns:1fr}.hero-in,main{padding-left:16px;padding-right:16px}.top{padding:6px 8px;gap:6px}.top .name{display:none}.top .stat{flex:1}.k small{display:none}#play .stage{flex:0 1 200px}.type{flex:1;display:flex;flex-direction:column;justify-content:center}.kr{gap:2px}.board{padding:4px 2px 8px;--k:min(46px,5.4dvh,7vw)}.k.wide{width:calc(var(--k)*1.5);font-size:12px}.card .in{padding:14px 16px 18px}}
