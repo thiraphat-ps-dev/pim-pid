@@ -19,6 +19,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .btn kbd{font-size:14px;min-width:0;padding:1px 8px;margin-left:6px;background:var(--go);color:var(--ink)}.btn.alt kbd{background:var(--ink);color:var(--go)}
 @media(pointer:coarse){.btn kbd{display:none}}
 
+.kc{font:600 17px/26px var(--read);display:inline-block;min-width:26px;padding:0 6px;text-align:center;border-radius:4px;background:var(--ink);color:var(--go)}
+
 /* home */
 .hero{overflow:hidden;position:relative}
 .hero-in{max-width:1180px;margin:auto;padding:44px 24px 0;display:grid;grid-template-columns:1.05fr 1fr;gap:12px 24px;align-items:end}
@@ -92,6 +94,8 @@ footer{color:var(--soft);font-size:15px;margin-top:32px}
 .board[data-mode=blank] .k>span,.board[data-mode=blank] .k small{visibility:hidden}
 .board[data-mode=blank] .k.next{background:var(--ink);transform:none}
 .crew{display:flex;justify-content:center;align-items:flex-end;gap:5px;height:min(74px,9dvh);overflow:hidden;padding-top:6px}
+.k>span{transition:opacity .4s}.k[data-learnt='1']>span{opacity:.38}.k[data-learnt='2']>span{opacity:0}.k.next>span,.k.peek>span{opacity:1!important}
+.warn.yes{background:#bfe9c8;margin-bottom:8px}
 .fg{width:min(40px,8vw);background:var(--c);border-radius:20px 20px 0 0;height:var(--h);transform:translateY(42%);transition:transform .13s;position:relative}
 .fg.gap{margin-right:min(90px,8vw)}
 .fg svg{position:absolute;left:0;top:5px;width:100%}

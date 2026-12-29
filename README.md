@@ -6,6 +6,9 @@ A silly touch-typing course in Thai (Kedmanee) and English (QWERTY). Je Jik is a
 - Typos fall into the scene and stay there
 - Correct keys play a tune, so a steady rhythm is something you can hear
 - Finger performance reviews, plus a drill built from the keys you miss
+- Replays draw fresh lines from a pool, favouring the keys you miss, and add a short repair line
+- Labels fade off the on-screen keys as you learn them
+- Runs from the keyboard: F+J to start, Enter to go on, R to replay, T for the drill
 - Egg Drop, an arcade mode that only uses keys you have reached
 - Reads physical key positions, so there is no need to switch the OS keyboard language
 

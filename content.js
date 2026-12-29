@@ -145,6 +145,47 @@ const EPISODES = [
   },
 ];
 
+/* Extra material per episode, so replays differ. w = loose words, l = sentences.
+   The first visit to an episode uses its own hand-ordered lines instead. */
+const POOL = [
+  {
+    th: { w: 'วาด สวด หวาด สาด ด่า ว่า กา หาด กด สด หด หวด กวาด กาก ฟาด', l: ['ดาวหาว กาด่าดาว', 'กาฟาดกาว สาวหวาด', 'กาสวด สาวหาว ดาวด่า', 'สาวว่ากา กาว่าสาว', 'กาหวด สาวสาดกาว', 'สาวกวาดกาว กากวาดหาด', 'กาว่าสาวกาก สาวหาวว่าสวด'] },
+    en: { w: 'as all add ads falls asks dads lads sad salads flask lass alas', l: ['all lads ask a lass', 'dad falls as a lad falls', 'a flask falls; alas', 'ask dad; ask all dads', 'sad lads add salad', 'a lass adds a salad; dad asks'] },
+  },
+  {
+    th: { w: 'เดา เสา เก่า กว่า ดง ดวง หวง ด้วง ก้าว ส่ง กาง หาง เก้ง เหา เกา', l: ['เหาเก่งกว่าสาว', 'เก้งเหงา เหาเด้ง', 'สาวเกาเก่ง เหาหาเสา', 'เหาห้าง่วง เหาเก้าเด้ง', 'เหาว่าสาวเดาเก่ง', 'กาเหงาว่าง ด่าเหาเก่า', 'ด้วงหวงดง เหาหวงสาว'] },
+    en: { w: 'had hag dash gala shall halls slash lash sag gas ash flags glass', l: ["dad's glass has a gash", 'a hag adds half a hash', 'all flags sag; a lad sags', 'a lass has had all gags', "a hag's salad had ash", 'half a glad lad; half sad'] },
+  },
+  {
+    th: { w: 'ห่าน ว่าย ดำน้ำ ร้าย ยาก พา ย่า ไว ด้วย กี่ ไหน นี่ รีด กำไร', l: ['ยายไวกว่าพี่ พี่ไวกว่าหนี้', 'ร้านนี้หนี้พี่ ร้านไหนหนี้ยาย', 'ห่านร้าย ยายร้ายกว่า', 'พาย่าหนีด้วย ย่าไวกว่า', 'ร่ำรวยหนี้ ยากไร้กำไร', 'พี่ว่ายน้ำหนี ห่านว่ายไวกว่า', 'นายดำน้ำหา พี่ดำน้ำหนี'] },
+    en: { w: 'goose geese queue pillow follow rude ride hide sell purse free', l: ['she rides a goose for free', 'our dog owes us four rolls', 'i peek; he is here', 'we hide our purse like pros', 'goose feed for sale; ask her', 'pride is free; food is rude', 'a queue of geese will follow us', 'hello sir; we sell pillows'] },
+  },
+  {
+    th: { w: 'ระดับ ลั่น บ่น กรน สั่น ลับ รับ นับ ละเลย หลัง เลย ดับ วัด พระ กะลา ล้าง', l: ['ย่างเบา ๆ ยายหลับไว', 'ยายละเลยไก่ ไก่ละเลยบ้าน', 'กรนดังลั่น บ้านสั่นไหว', 'หลังบ้านลับ หน้าบ้านยายรับ', 'เสียดายบันได เสียงดังระดับวัด', 'ยายบ่นยาว ๆ ยันวันพระ', 'ยายกลับลำ เสียงกรนดับ'] },
+    en: { w: 'step feet key loud yell pretty steady thirsty guilty dirty that', l: ['the third step is a traitor', 'quiet feet are happy feet', 'she hears the fridge too', 'why is the key so loud', 'do try to stop that yell', 'your sister told her already', 'the dog is also judgy', 'stay quiet; pretty please'] },
+  },
+  {
+    th: { w: 'ไฟแดง ปลาเผา ทอด ลาบ ยำ ผง ใบ น้ำปลา อบ ผัก หอม แพง อ้วน แกงส้ม ไฟ', l: ['แกงไก่ใส่ปลา ปลางงมาก', 'ปลาเผาไหม้ แมวไม่เอา', 'ใส่น้ำปลาอีก ใส่แม่น้ำเลย', 'แม่ผัดไฟแดง ผมดับไฟแทน', 'ทอดปลาทั้งบ้าน บ้านเลยทอด', 'ลาบไม่เอาลาบ เอาใบแทน', 'ไม่ใส่ผงนะ ใส่แล้วผมหาย'] },
+    en: { w: 'sizzle smoke rice crust lime mixer cozy exotic vapor zest curry extra', l: ['my exotic soup is mostly tap.', 'a salad came; it was just ice.', 'the chef says smoke is a spice.', 'crispy rice, crispier chef.', 'it sizzles, it smokes, it sues.', 'a very cozy pizza, size zero.', 'mix it, fix it, exit.'] },
+  },
+  {
+    th: { w: 'สิบ มือ เสื้อ ดื้อ บิน กิน ลื่น ดิน ยิ้ม หิน เมื่อ ปิด ยืน ลิง ปีน', l: ['เพื่อนหิว เงินเราหาย', 'ยืมเสื้อไป เสื้อไม่มีวันมา', 'เพื่อนกินปลา เรากินลม', 'เงินบินไปแล้ว มือยังไม่ลืม', 'ลืมหนี้ ไม่ลืมเพื่อน ลืมหนี้อีก', 'เดือนนี้ดื้อ เงินไม่ยอมมา', 'เพื่อนแท้ไม่ยืม เพื่อนยืมไม่แท้', 'สิบบาทได้ไหมเพื่อน สิบล้านนะ'] },
+    en: { w: 'bean blink borrow nothing bank brown number robin begin nobody ribbon banana', l: ['i lent him ten, he lent me nothing.', 'bring snacks, not problems.', 'my bank blinked, then blocked me.', 'a duck never forgets to forget.', 'borrow a pen, return a pencil.', 'beans again, until next monday.', 'new phone, who is this duck.', 'nobody knows when noon is.'] },
+  },
+  {
+    th: { w: 'จอด รถ ขับ ตก หนัก ข้าง จ่าย ต้อง คน ขึ้น จุก คิด ตลาด ภาค ถาม ชอบ', l: ['ถึงแล้ว ถึงครึ่งทางแล้ว', 'รถจอดแล้ว แต่ยังไม่ได้ขับ', 'ตื่นนานแล้ว ตื่นเมื่อกี้', 'อีกนิดเดียว อีกสิบแยก', 'ฝนตกหนักมาก ในห้องน้ำ', 'มองหาที่จอดรถ ที่ข้างเตียง', 'ขึ้นรถแล้ว รถของเล่น', 'ไม่ต้องรอ กินก่อน จ่ายก่อนด้วย'] },
+    en: { w: '10-ish 24-hour 365 7-day 48 90s 3-step 15 62 2-mile 1080 5-star', l: ['my eta is 20 minutes, give or take 40.', 'bus 37 came, i was on floor 8.', '1 shoe on, 1 shoe missing.', 'meet at 7, which means 8-ish.', 'woke up at 6, again at 9, again at 12.', '100 percent on my way, 0 percent dressed.', 'gate 4, seat 26, still in bed 1.'] },
+  },
+  {
+    th: { w: 'เช็ก โชค ศักดิ์ เสร็จ ฉุกเฉิน ซื้อ โกรธ เห็น คู่ ผู้ใหญ่ ฮึด เฮ ก๊อก จ๋า ภาษา ณ', l: ['ดิฉันขอตัวไปเลี้ยงญาติผู้ใหญ่ที่เป็นแมว', 'งานด่วนที่สั่งไว้ อยู่ในใจเสมอ', 'เก้าอี้ตัวนี้รู้จักฉันดีกว่าหัวหน้า', 'โปรดอย่าโทรตาม เบอร์นี้เลิกใช้แล้ว', 'ฉันเรียนรู้มาก โดยเฉพาะวิธีหลบประชุม', 'ฝากดูแลต้นไม้ ซึ่งเป็นพลาสติก', 'ขอคืนบัตรพนักงาน แต่เก็บปากกาไว้', 'สุดท้ายนี้ ขอให้เครื่องปริ้นต์หายป่วย'] },
+    en: { w: 'Boss Monday Steve Paris Quit! Why? Lunch Dear Never Office Help! Beach', l: ['Please forward my mail to the Beach.', 'I learned a lot. Mostly, how to hide.', 'Effective Monday, I am a Cat.', 'The Fax Machine knows what I did.', 'Do not call me. Call Steve!', 'My Last Day is Yesterday.', 'HR, it is not you. It is HR.', 'Keep the Plant. It is Plastic!'] },
+  },
+  {
+    th: { w: 'ขยัน แชมป์ ถ้วย เร็ว ปาก นิ้ว แป้น ชนะ แข่ง เฮีย วิ่ง เส้นชัย', l: ['ไก่ขันตอนเช้า เจ๊ขันตอนเงินเดือนออก', 'เฮียโต้งจิกเร็ว แต่จิกผิดแป้น', 'ห่านห้าตัวเห่าหาเหาให้หายเหงา', 'นิ้วก้อยน้อยใจ ไม่มีใครเรียกใช้', 'วางนิ้วให้ถูก แล้วชีวิตจะถูกตาม', 'ไก่เก่งกว่าเก้ง เก้งเก่งกว่ากุ้ง'] },
+    en: { w: 'Rooster Champion Finish Trophy Peck! Winner Egg Speed Wings Again?', l: ['Pack my box with five dozen hen eggs.', 'Big Rooster energy, small Rooster speed.', 'Fresh fried fish, five for fifteen.', 'Every expert was once a wrong key.', 'Eyes up, wrists down, no pecking!', 'The goose watched, and the goose judged.'] },
+  },
+];
+
 const FINGER_NAMES = ['ก้อยซ้าย', 'นางซ้าย', 'กลางซ้าย', 'ชี้ซ้าย', 'หัวแม่มือ', 'ชี้ขวา', 'กลางขวา', 'นางขวา', 'ก้อยขวา'];
 /* spoken by the hen; {f} = finger in charge of the missed key */
 const SAY = {
@@ -158,4 +199,4 @@ const REVIEW = {
   mid: ['ทำงานได้ ถ้ามีคนยืนดู', 'มาสายนิดหน่อย อ้างว่ารถติด', 'พอใช้ แบบใช้แล้วก็พอ', 'ตั้งใจดี แต่ชอบแวะปุ่มข้าง ๆ', 'ผ่านโปรแบบคะแนนโหวต'],
   low: ['ส่งไปอบรมที่ต่างจังหวัด', 'มาทำงานแค่ในนาม', 'บอกว่าลาป่วย แต่เจอที่ทะเล', 'ยังหาโต๊ะทำงานตัวเองไม่เจอ', 'ญาติฝากเข้ามา'],
 };
-if (typeof module !== 'undefined') module.exports = { ROWS, CHARS, FINGER, EPISODES };
+if (typeof module !== 'undefined') module.exports = { ROWS, CHARS, FINGER, EPISODES, POOL };

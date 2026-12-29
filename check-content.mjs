@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 const m = { exports: {} };
 new Function('module', readFileSync(new URL('./content.js', import.meta.url), 'utf8'))(m);
-const { ROWS, CHARS, FINGER, EPISODES } = m.exports;
+const { ROWS, CHARS, FINGER, EPISODES, POOL } = m.exports;
 let bad = 0;
 ROWS.forEach((r, i) => {
   if (FINGER[i].length !== r.length) { bad++; console.log('finger row', i); }
@@ -19,7 +19,7 @@ for (const l of ['th', 'en']) {
       if (e.keys === 'SHIFT') { ok.add([...CHARS[l].shift[i]][j]); ok.add([...CHARS[l].base[i]][j]); }
     }));
     fresh.forEach((c) => ok.add(c));
-    const all = [...e[l].drill, ...e[l].words, ...e[l].lines];
+    const all = [...e[l].drill, ...e[l].words, ...e[l].lines, ...POOL[n][l].w.split(' '), ...POOL[n][l].l];
     for (const t of all) { const x = [...t].filter((c) => !ok.has(c)); if (x.length) { bad++; console.log(l, n + 1, t, '->', x.join(' ')); } }
     const unused = [...fresh].filter((c) => !all.join('').includes(c));
     if (unused.length) console.log('note:', l, n + 1, 'never practised:', unused.join(' '));
