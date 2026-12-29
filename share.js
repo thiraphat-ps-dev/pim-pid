@@ -14,12 +14,14 @@ async function loadKit() {
 function fitLines(t, max, big) {
   const width = (s) => { pen.font = '700 100px Mitr, Thonburi, sans-serif'; return pen.measureText(s).width / 100; };
   const one = max / width(t); if (one >= 84) return { size: Math.min(big, one), lines: [t] };
+  const at = [...t.matchAll(/ /g)].map((m) => [t.slice(0, m.index), t.slice(m.index + 1)]).sort((a, b) => Math.max(...a.map(width)) - Math.max(...b.map(width)))[0];
+  if (at && max / Math.max(...at.map(width)) >= 54) return { size: Math.min(big, max / Math.max(...at.map(width))), lines: at }; // break at a space before cutting between Thai words
   const parts = window.Intl && Intl.Segmenter ? [...new Intl.Segmenter('th', { granularity: 'word' }).segment(t)].map((x) => x.segment) : t.split(/(?= )/);
   let best = [t], wide = Infinity;
   for (let k = 1; k < parts.length; k++) { const l = [parts.slice(0, k).join('').trim(), parts.slice(k).join('').trim()], w = Math.max(...l.map(width)); if (w < wide) { wide = w; best = l; } }
   return { size: Math.min(big, max / wide), lines: best };
 }
-function cardSVG({ i, e, g, acc, wpm, miss }, { css, fonts }) {
+function cardSVG({ label, e, g, acc, wpm, miss }, { css, fonts }) {
   const { size, lines } = fitLines(e.end[g][0], 940, 124), top = 176 + size * 0.82;
   const text = (t, x, y, s, fill, w = 700, a = 'start') => `<text x="${x}" y="${y}" font-family="Mitr" font-weight="${w}" font-size="${s}" fill="${fill}" text-anchor="${a}">${esc(String(t))}</text>`;
   const scene = sceneSVG(e.scene).replace('class="set set-', 'x="0" y="412" width="1080" height="360" overflow="visible" class="set-').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
@@ -27,7 +29,7 @@ function cardSVG({ i, e, g, acc, wpm, miss }, { css, fonts }) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080"><style><![CDATA[${fonts}\n${css}]]></style>
     <rect width="1080" height="1080" fill="${e.wall}"/><rect y="702" width="1080" height="378" fill="${INK}"/>
     <g class="stage still ${g === 2 ? 'bad wreck woke' : ''}" style="${stageStyle(e, ...endLook(e, g))}"><g class="set">${scene}</g></g>
-    ${text(`ตอนที่ ${i + 1} ${e.title}`, 70, 112, 38, INK, 500)}${lines.map((l, k) => text(l, 66, top + k * size * 1.2, size, INK)).join('')}
+    ${text(label, 70, 112, 38, INK, 500)}${lines.map((l, k) => text(l, 66, top + k * size * 1.2, size, INK)).join('')}
     ${stat(acc + '%', 'แม่น', 70)}${stat(wpm, 'คำต่อนาที', 400)}${stat(miss, 'ปุ่มที่พลาด', 730)}
     ${text('พิมพ์ผิดชีวิตเปลี่ยน', 70, 1024, 40, YOLK)}${text(SITE, 1010, 1024, 28, PAPER, 500, 'end')}</svg>`;
 }
@@ -42,7 +44,7 @@ async function shareCard(r, btn) {
   if (btn.disabled) return; const label = btn.innerHTML; btn.disabled = true; btn.textContent = 'กำลังวาดรูป';
   let said = 'เซฟรูปแล้ว';
   try {
-    const blob = await cardBlob(r), name = `pim-pid-${r.i + 1}.png`, file = new File([blob], name, { type: 'image/png' });
+    const blob = await cardBlob(r), name = `pim-pid-${r.name}.png`, file = new File([blob], name, { type: 'image/png' });
     if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [file] })) {
       said = 'ส่งแล้ว'; await navigator.share({ files: [file], text: `${r.e.end[r.g][0]} แม่น ${r.acc}% https://${SITE}/` });
     } else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }

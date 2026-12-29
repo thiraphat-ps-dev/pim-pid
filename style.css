@@ -55,6 +55,25 @@ main>h2{font-size:30px}
 .extra p{font-size:16px;margin:4px 0 14px;color:var(--soft)}
 footer{color:var(--soft);font-size:15px;margin-top:32px}
 
+/* daily story, egg tray, report */
+.news{display:grid;grid-template-columns:1.1fr 1.25fr 1fr;background:#f3eedf;border-radius:8px;overflow:hidden;margin-bottom:40px}
+.news .thumb{position:relative;min-height:230px;overflow:hidden}.news .in{padding:20px 24px 22px}.news h2{font-size:26px}.news .sub{margin:0}
+.news .fj{align-self:center}
+.tray{background:var(--go);padding:18px 20px}.tray h3{font-size:20px}.tray svg{display:block;width:100%;margin:8px 0}.tray p{font-size:15px;line-height:1.5}
+main>.news:not(:first-child){margin:40px 0 0}
+.report{margin-top:40px}.report>h2{font-size:30px}.report h3{font-size:19px;margin:22px 0 10px}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.gph{margin:0;position:relative;background:#f3eedf;border-radius:8px;padding:14px 16px 8px;min-width:0}.gph figcaption{font-weight:500}
+.gph svg{display:block;width:100%;touch-action:pan-y}.gph .gr{stroke:var(--line)}.gph .ax{font:400 14px var(--disp);fill:var(--soft)}.gph .now{font:600 20px var(--disp);fill:var(--ink)}
+.gph .ln{fill:none;stroke:#2456e6;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.gph .pt{fill:#2456e6;stroke:#f3eedf;stroke-width:2}.gph .cross{stroke:var(--soft)}
+.tip{position:absolute;top:34px;transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:4px;padding:2px 10px;font-size:14px;white-space:nowrap;pointer-events:none}
+.report details{margin-top:12px}.report summary{cursor:pointer;min-height:32px}.report .rev{max-width:420px}.rev th{text-align:left;font-weight:500;padding-right:16px}
+.km{width:min(46px,6.6vw);height:min(46px,6.6vw);display:inline-grid;place-items:center;position:relative;border-radius:5px;font:500 min(19px,3vw)/1 var(--read);box-shadow:inset 0 0 0 2px var(--line);color:var(--soft)}
+.km.ok{background:var(--good);color:#fff;box-shadow:none}.km.p{background:var(--go);color:var(--ink);box-shadow:none}.km.w{background:var(--red);color:#fff;box-shadow:none}
+.km.w::after,.km i{content:'';position:absolute;right:4px;top:4px;width:7px;height:7px;border-radius:50%;background:#fff}.km i{background:var(--red)}
+.km.ok::after{content:'';position:absolute;right:5px;top:3px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(40deg)}
+.leg{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center;font-size:15px;margin-top:10px}.leg span{display:flex;align-items:center;gap:8px}.leg .km{width:28px;height:28px;font-size:14px}
+
 /* play */
 #play{height:100dvh;min-height:540px;display:flex;flex-direction:column;overflow:hidden;background:var(--paper)}
 .top{display:flex;gap:10px 14px;align-items:center;padding:7px 16px;background:var(--paper);z-index:3}
@@ -175,6 +194,6 @@ footer{color:var(--soft);font-size:15px;margin-top:32px}
 .pk{animation:pkk 2.8s infinite}@keyframes pkk{0%,58%,70%,72%,84%,100%{transform:none}64%,78%{transform:translateY(9px)}}
 .thumb *,.still *{animation:none!important}
 .still .louse{opacity:calc(1 - clamp(0,(var(--p)*8.2 - var(--i))*99,1))}
-@media(max-width:860px){.hero-in{grid-template-columns:1fr}.start{padding-bottom:8px}.hero-art{max-width:460px}.eps{grid-template-columns:1fr 1fr}.extra{grid-template-columns:1fr}.top .stat.spd{display:none}}
+@media(max-width:860px){.hero-in{grid-template-columns:1fr}.start{padding-bottom:8px}.hero-art{max-width:460px}.eps{grid-template-columns:1fr 1fr}.extra,.charts,.news{grid-template-columns:1fr}.top .stat.spd{display:none}}
 @media(max-width:600px){.eps{grid-template-columns:1fr}.hero-in,main{padding-left:16px;padding-right:16px}.top{padding:6px 8px;gap:6px}.top .name{display:none}.top .stat{flex:1}.k small{display:none}#play .stage{flex:0 1 200px}.type{flex:1;display:flex;flex-direction:column;justify-content:center}.kr{gap:2px}.board{padding:4px 2px 8px;--k:min(46px,5.4dvh,7vw)}.k.wide{width:calc(var(--k)*1.5);font-size:12px}.card .in{padding:14px 16px 18px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

@@ -25,5 +25,12 @@ for (const l of ['th', 'en']) {
     if (unused.length) console.log('note:', l, n + 1, 'never practised:', unused.join(' '));
   });
 }
+const d = { exports: {} };
+new Function('module', readFileSync(new URL('./daily.js', import.meta.url), 'utf8'))(d);
+d.exports.DAILY.forEach((x, n) => {
+  if (x.length !== 7 || x[3].length !== 3 || x[4].length !== 3 || !EPISODES.some((e) => e.scene === x[0])) { bad++; console.log('daily shape', n); }
+  [['th', x[3]], ['en', x[4]]].forEach(([l, t]) => { const all = new Set([' ', ...EPISODES.flatMap((e) => [...e[l].drill, ...e[l].words, ...e[l].lines]).join('')]); const y = [...t.join('')].filter((c) => !all.has(c)); if (y.length) { bad++; console.log('daily', n, l, y.join(' ')); } });
+  if (d.exports.DAILY[(n + 1) % d.exports.DAILY.length][0] === x[0]) console.log('note: same scene two days running', n);
+});
 console.log(bad ? bad + ' problems' : 'content ok');
 process.exit(bad ? 1 : 0);

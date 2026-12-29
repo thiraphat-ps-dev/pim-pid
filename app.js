@@ -11,6 +11,8 @@ let save = { lang: 'th', sound: true, board: 'auto', done: { th: {}, en: {} }, c
 try { save = { ...save, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
 if (!save.v) { save.v = 2; if (save.board === 'show') save.board = 'auto'; } // keys now fade as they are learnt
 save.seen = save.seen || { th: {}, en: {} };
+save.log = save.log || { th: {}, en: {} };
+save.daily = save.daily || { last: 0, run: 0, best: 0, total: 0, res: {} };
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} };
 
 /* ---------- keyboard model ---------- */
@@ -75,14 +77,16 @@ function renderHome() {
     <div class="bar"><span id="lt">เลือกบทเรียน</span><div class="tog" role="group" aria-labelledby="lt"><button data-lang="th" aria-pressed="${L === 'th'}">พิมพ์ไทย</button><button data-lang="en" lang="en" aria-pressed="${L === 'en'}">English</button></div></div>
     <div class="start"><button class="btn" id="go">${count ? 'เล่นต่อ' : 'เริ่ม'}ตอนที่ ${n + 1}</button><span class="fj">หรือวางนิ้วชี้บนปุ่มที่มีขีดนูน แล้วกด <kbd id="kf">F</kbd> กับ <kbd id="kj">J</kbd> พร้อมกัน</span></div></div>
     <div class="hero-art">${heroArt()}</div></div></header>
-  <main><h2>${L === 'th' ? 'บทเรียนพิมพ์ไทย' : 'บทเรียนพิมพ์อังกฤษ'} ${count ? `(ช่วยไปแล้ว ${count} จาก 9 ตอน)` : '9 ตอน'}</h2><p class="sub">แต่ละตอนสอนปุ่มเพิ่มทีละชุด และจบได้สามแบบตามความแม่นของคุณ พิมพ์เป็นอยู่แล้วจะข้ามไปตอนไหนก็ได้</p>
+  <main>${count || save.daily.total ? dailyHTML() : ''}<h2>${L === 'th' ? 'บทเรียนพิมพ์ไทย' : 'บทเรียนพิมพ์อังกฤษ'} ${count ? `(ช่วยไปแล้ว ${count} จาก 9 ตอน)` : '9 ตอน'}</h2><p class="sub">แต่ละตอนสอนปุ่มเพิ่มทีละชุด และจบได้สามแบบตามความแม่นของคุณ พิมพ์เป็นอยู่แล้วจะข้ามไปตอนไหนก็ได้</p>
   <div class="eps">${EPISODES.map((e, i) => { const r = done[i]; return `<button class="ep ${i === n ? 'next' : ''}" data-ep="${i}"><div class="thumb stage" style="${stageStyle(e, r ? [0.05, 0.5, 0.95][r.g] : 0.25)}">${sceneSVG(e.scene)}<span class="tag ${r ? GRADE[r.g][0] : ''}">${r ? `${GRADE[r.g][1]} ${r.acc}%` : 'ตอนที่ ' + (i + 1)}</span></div>
     <div class="in"><h3>${e.title}</h3><p class="${r ? 'res' : ''}">${r ? e.end[r.g][0] : i === 8 ? 'ใช้ทุกปุ่มที่เรียนมา' : 'ปุ่มใหม่'}</p>${r || i === 8 ? '' : `<div class="keys">${newChars(e).slice(0, 12).map((c) => `<i>${esc(show(c))}</i>`).join('')}</div>`}</div></button>`; }).join('')}</div>
   <div class="extra"><div><h2>ไข่หล่น</h2><p>ไข่ตกจากฟ้า พิมพ์คำบนไข่ให้ทันก่อนกลายเป็นไข่ดาว ใช้เฉพาะปุ่มที่เรียนแล้ว${save.egg[L] ? ` สถิติของคุณคือ ${save.egg[L]} ตัว` : ''}</p><button class="btn alt" id="egg">รับไข่</button></div>
   <div><h2>ห้องอบรมนิ้ว</h2><p>${weak().length ? `นิ้วพลาดบ่อยที่ ${weak().map((c) => `<b class="kc">${esc(show(c))}</b>`).join(' ')} เรียกมาอบรมก่อนประเมินโบนัส` : 'เล่นสักตอนก่อน แล้วเจ๊จะรู้ว่านิ้วไหนแอบอู้'}</p><button class="btn alt" id="weak" ${weak().length ? '' : 'disabled style="opacity:.5;cursor:default"'}>เรียกมาอบรม</button></div></div>
+  ${count || save.daily.total ? '' : dailyHTML()}${reportHTML()}
   <footer>ไม่ต้องเปลี่ยนภาษาแป้นพิมพ์ในเครื่อง เว็บอ่านจากตำแหน่งปุ่มเอง ภาษาไทยใช้ผังเกษมณี สถิติเก็บไว้ในเบราว์เซอร์นี้เท่านั้น</footer></main>`;
   $$('[data-lang]').forEach((b) => (b.onclick = () => { save.lang = b.dataset.lang; store(); renderHome(); $(`[data-lang=${save.lang}]`).focus(); }));
   $$('[data-ep]').forEach((b) => (b.onclick = () => openEpisode(+b.dataset.ep)));
+  $('#daily').onclick = openDaily; wireCharts(history30());
   $('#go').onclick = () => openEpisode(n); $('#egg').onclick = openEggs; if (weak().length) $('#weak').onclick = openWeak;
 }
 function weak() {
@@ -263,12 +267,14 @@ function paintEnd() {
   const a = acc(), w = wpm(), L = save.lang; if (w) save.wpm[L] = w;
   let g = a >= 95 ? 0 : a >= 85 ? 1 : 2;
   if (G.race) g = G.lost ? 2 : a >= 90 ? 0 : 1;
+  if (G.daily) g = G.lost || a < 90 ? 2 : 0; // two endings only
   const G0k = G.knew, { i, e } = G, story = i >= 0, old = story && save.done[L][i];
   if (story && G.lines) save.seen[L][i] = [...(save.seen[L][i] || []).filter((x) => !G.lines.includes(x)), ...G.lines];
   if (story && (!old || g < old.g || (g === old.g && a > old.acc))) save.done[L][i] = { g, acc: a, wpm: w };
+  logRun(G); const eggSay = G.daily ? finishDaily(G, g, a, w) : '';
   store();
-  const [h, t] = story ? e.end[g] : [['นิ้วสอบผ่าน', 'นิ้วสอบซ่อม', 'นิ้วขอลาออก'][g], 'เจ๊ตื่นมาทันแจกประกาศนียบัตรพอดี ปุ่มที่ยังพลาดบ่อยจะอยู่ในห้องอบรมจนกว่าจะแม่น'];
-  const tip = G.race ? (G.lost ? 'รอบหน้าเฮียจะวิ่งตามความเร็วล่าสุดของคุณ' : '') : g === 0 ? '' : `ตอนจบ${g === 1 ? 'ดีที่สุดต้องแม่น 95%' : 'ที่ดีขึ้นต้องแม่น 85%'} พิมพ์ช้าลงได้ เจ๊ไม่รีบ`;
+  const day = G.daily, [h, t] = day ? [e.end[g][0], eggSay] : story ? e.end[g] : [['นิ้วสอบผ่าน', 'นิ้วสอบซ่อม', 'นิ้วขอลาออก'][g], 'เจ๊ตื่นมาทันแจกประกาศนียบัตรพอดี ปุ่มที่ยังพลาดบ่อยจะอยู่ในห้องอบรมจนกว่าจะแม่น'];
+  const tip = G.race ? (G.lost ? 'รอบหน้าเฮียจะวิ่งตามความเร็วล่าสุดของคุณ' : '') : g === 0 ? '' : day ? 'ข่าวดีต้องแม่น 90% พิมพ์ช้าลงได้ นักข่าวรอไหว' : `ตอนจบ${g === 1 ? 'ดีที่สุดต้องแม่น 95%' : 'ที่ดีขึ้นต้องแม่น 85%'} พิมพ์ช้าลงได้ เจ๊ไม่รีบ`;
   const news = learntAll().filter((c) => !G0k.includes(c)).slice(0, 12);
   const G0 = G, rows = reviewRows(), left = Object.keys(save.done[L]).length < 9;
   const next = story ? (i < 8 ? i + 1 : null) : left ? nextEp() : null; // after a drill, carry on with the course
@@ -277,10 +283,10 @@ function paintEnd() {
     overlay(`<div class="thumb stage still ${g === 2 ? 'bad wreck woke' : ''}" style="${stageStyle(e, ...endLook(e, g))}">${sceneSVG(e.scene)}</div><div class="in"><h2>${h}</h2><p>${t}</p>
       <div class="nums"><div><b>${a}%</b>ถูกตั้งแต่ครั้งแรก</div><div><b>${w}</b>คำต่อนาที</div><div><b>${G.no}</b>ปุ่มที่พลาด</div></div>
       ${news.length ? `<p class="warn yes">จำได้แล้ว ${news.map((c) => `<b class="kc">${esc(show(c))}</b>`).join(' ')} ${save.board === 'auto' ? 'เจ๊เลยเอาตัวอักษรออกจากแป้นให้' : ''}</p>` : ''}${tip ? `<p class="warn">${tip}</p>` : ''}<h3 style="margin-top:12px">ใบประเมินพนักงานนิ้ว</h3><table class="rev">${rows}</table>
-      <div class="acts">${next !== null ? `<button class="btn" id="nx" data-main="end">${story ? 'ตอนต่อไป' : `เรียนตอนที่ ${next + 1}`} <kbd>Enter</kbd></button>` : '<button class="btn" id="hm" data-main="end">กลับหน้าแรก <kbd>Enter</kbd></button>'}<button class="btn alt" id="again" data-key="KeyR">เล่นอีกรอบ <kbd>R</kbd></button>${weak().length && story ? '<button class="btn alt" id="wk" data-key="KeyT">อบรมนิ้วที่พลาด <kbd>T</kbd></button>' : ''}${story ? '<button class="btn alt" id="pic" data-key="KeyS">เซฟรูปไปอวด <kbd>S</kbd></button>' : ''}</div></div>`);
+      <div class="acts">${next !== null ? `<button class="btn" id="nx" data-main="end">${story ? 'ตอนต่อไป' : `เรียนตอนที่ ${next + 1}`} <kbd>Enter</kbd></button>` : '<button class="btn" id="hm" data-main="end">กลับหน้าแรก <kbd>Enter</kbd></button>'}<button class="btn alt" id="again" data-key="KeyR">เล่นอีกรอบ <kbd>R</kbd></button>${weak().length && (story || day) ? '<button class="btn alt" id="wk" data-key="KeyT">อบรมนิ้วที่พลาด <kbd>T</kbd></button>' : ''}${story || day ? '<button class="btn alt" id="pic" data-key="KeyS">เซฟรูปไปอวด <kbd>S</kbd></button>' : ''}</div></div>`);
     if ($('#nx')) $('#nx').onclick = () => openEpisode(next); if ($('#hm')) $('#hm').onclick = renderHome;
-    $('#again').onclick = () => (story ? openEpisode(i) : weak().length ? openWeak() : renderHome()); if ($('#wk')) $('#wk').onclick = openWeak;
-    if ($('#pic')) $('#pic').onclick = (ev) => shareCard({ i, e, g, acc: a, wpm: w, miss: G0.no }, ev.currentTarget);
+    $('#again').onclick = () => (day ? openDaily() : story ? openEpisode(i) : weak().length ? openWeak() : renderHome()); if ($('#wk')) $('#wk').onclick = openWeak;
+    if ($('#pic')) $('#pic').onclick = (ev) => shareCard({ label: day ? `ข่าวเจ๊ ${dayName(day.day)}${day.full ? '' : ' ฉบับมือใหม่'}` : `ตอนที่ ${i + 1} ${e.title}`, name: day ? 'daily' : i + 1, e, g, acc: a, wpm: w, miss: G0.no }, ev.currentTarget);
   }, 750);
 }
 
@@ -358,11 +364,13 @@ function press(code, shift, alt) {
   const k = $(`.k[data-code="${code}"]`); if (k) { k.classList.add('hit'); setTimeout(() => k.classList.remove('hit'), 90); }
   (G.mode === 'egg' ? eggKey : storyKey)(code, ch, alt);
 }
-const held = new Set();
+const held = new Set(), CHORD = { KeyF: '#kf', KeyJ: '#kj', KeyD: '#kd', KeyK: '#kk' }; // two keys together on the home page
 addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (!home.hidden) {
-    if (e.code === 'KeyF' || e.code === 'KeyJ') { held.add(e.code); $(e.code === 'KeyF' ? '#kf' : '#kj').classList.add('on'); if (held.size === 2) { held.clear(); openEpisode(nextEp()); } }
+    const id = CHORD[e.code]; if (!id) return;
+    held.add(e.code); $(id)?.classList.add('on');
+    if (held.has('KeyF') && held.has('KeyJ')) { held.clear(); openEpisode(nextEp()); } else if (held.has('KeyD') && held.has('KeyK')) { held.clear(); openDaily(); }
     return;
   }
   if (e.key === 'Escape') { if (G?.mode === 'egg' && !G.over && G.aim) { G.aim.n = 0; G.aim = null; eggView(); } else renderHome(); return; }
@@ -378,7 +386,7 @@ addEventListener('keydown', (e) => {
   if (document.activeElement?.closest?.('.top') && (e.code === 'Space' || e.code === 'Enter')) return;
   if (charFrom(e.code, e.shiftKey) !== null) { e.preventDefault(); if (!e.repeat) { play.classList.remove('tap'); press(e.code, e.shiftKey, e.key); } }
 });
-addEventListener('keyup', (e) => { if (held.delete(e.code)) $(e.code === 'KeyF' ? '#kf' : '#kj')?.classList.remove('on'); });
+addEventListener('keyup', (e) => { if (held.delete(e.code)) $(CHORD[e.code])?.classList.remove('on'); });
 addEventListener('blur', () => { held.clear(); $$('kbd.on').forEach((k) => k.classList.remove('on')); });
 /* letters are measured for the cast, so wait for the display font (or give up after 3 s) */
 Promise.race([document.fonts.load('700 100px Mitr', 'กขab').catch(() => {}), new Promise((r) => setTimeout(r, 3000))]).then(renderHome);
