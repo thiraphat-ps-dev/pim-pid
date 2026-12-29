@@ -20,6 +20,7 @@ A silly touch-typing course in Thai (Kedmanee) and English (QWERTY). Je Jik is a
 - Challenge links: a friend types the same lines against your real speed. The score sits in the URL, with no server
 - Progress can be saved to a file and restored on another machine
 - Three arcade games: Egg Drop, Goose Chase (every letter is a step away from the debt collector) and Arguing with Granny (answer before she finishes)
+- **Chat slips.** Type the hen's messages to the boss, granny or the goose. Nothing blocks a wrong key: what you type is what they read, and they answer that. 72 slips are hidden across Thai and English, each one a real word (`chat.js`, `chatplay.js`).
 - Reads physical key positions, so there is no need to switch the OS keyboard language
 
 The whole cast is typography: every character is the first letter of its own name (ก is the hen, ห the goose, ฟ is fire; English lessons use h, g and F). Scenes are SVG in `scenes.js`. `rubber.js` traces each letter once into points and bends them every frame, so the cast can stretch, squash, droop and panic; each role has its own mood. With reduced motion switched on, everyone stands still.

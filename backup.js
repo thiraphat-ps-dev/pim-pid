@@ -15,6 +15,7 @@ function cleanSave(raw) {
     s2: both((l) => grades(obj(s.s2)[l], SEASON2.length)), aid: s.aid !== false, warm: both((l) => obj(s.warm)[l] === true),
     part: both((l) => Object.fromEntries(Object.entries(obj(obj(s.part)[l])).filter(([k]) => /^\d+$/.test(k) && +k < EPISODES.length).map(([k, v]) => [k, int(v, 12)]))),
     goose: both((l) => int(obj(s.goose)[l], 9999)), argue: both((l) => int(obj(s.argue)[l], 9999)),
+    chat: both((l) => { const c = obj(obj(s.chat)[l]), all = CHAT_IDS.flatMap((id) => CHATS[id][l].flatMap((m, i) => m[3].map((_, k) => `${id}${i}.${k}`))); return { slips: all.filter((x) => Array.isArray(c.slips) && c.slips.includes(x)), end: Object.fromEntries(CHAT_IDS.filter((id) => [0, 1, 2].includes(obj(c.end)[id])).map((id) => [id, c.end[id]])) }; }),
     chars: both((l) => Object.fromEntries(Object.entries(obj(obj(s.chars)[l])).filter(([c, a]) => Object.hasOwn(KEYS[l], c) && Array.isArray(a)).map(([c, a]) => [c, [num(a[0], 0, 1000), num(a[1], 0, 1000)]]))),
     wpm: both((l) => int(obj(s.wpm)[l], 400)), egg: both((l) => int(obj(s.egg)[l], 9999)),
     seen: both((l) => Object.fromEntries(Object.entries(obj(obj(s.seen)[l])).filter(([k, a]) => /^\d+$/.test(k) && +k < EPISODES.length && Array.isArray(a)).map(([k, a]) => [k, a.map(text).filter(Boolean).slice(-60)]))),

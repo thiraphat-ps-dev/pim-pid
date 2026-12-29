@@ -18,7 +18,7 @@ const WARMUP = {
 };
 const WARM_END = [['นิ้วตื่นครบทุกคน', 'สิบนิ้วเข้ากะพร้อมหน้า เจ๊จดชื่อไว้แล้ว ต่อไปได้ใช้งานจริง'], ['ตื่นแล้ว แต่ยังงัวเงีย', 'ไม่เป็นไร ตอนที่ 1 ใช้แปดปุ่มนี้เหมือนเดิม นิ้วจะจำได้เอง'], ['นิ้วยังหาที่นอนต่อ', 'ปกติมากสำหรับวันแรก เล่นอุ่นเครื่องอีกรอบก็ได้ หรือไปต่อเลยเจ๊ก็ไม่ว่า']];
 const isNew = () => !Object.keys(save.done[save.lang]).length && !save.warm[save.lang];
-const beginNext = () => (isNew() ? openWarm() : openEpisode(nextEp()));
+const beginNext = () => onward()[1]();
 function openWarm() {
   const e = { ...EPISODES[0], title: 'อุ่นเครื่อง 8 ปุ่มแรก', wall: '#ffb347' };
   shell(e.title, e, e.scene);

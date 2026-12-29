@@ -16,6 +16,7 @@ if (!save.v) { save.v = 2; if (save.board === 'show') save.board = 'auto'; } // 
 save.seen = save.seen || { th: {}, en: {} };
 for (const k of ['s2', 'part']) save[k] = save[k] || { th: {}, en: {} };
 for (const k of ['warm', 'goose', 'argue']) save[k] = save[k] || { th: 0, en: 0 };
+save.chat = save.chat || {}; for (const l of ['th', 'en']) save.chat[l] = { slips: [], end: {}, ...save.chat[l] };
 save.aid ??= Object.keys(save.done.th).length + Object.keys(save.done.en).length < 3; // people who already play keep the board they know
 save.log = save.log || { th: {}, en: {} };
 save.daily = save.daily || { last: 0, run: 0, best: 0, total: 0, res: {} };
@@ -85,12 +86,13 @@ function renderHome() {
   home.innerHTML = `<header class="hero stage" style="--d:0;--wall:#f4c60b"><div class="hero-in">
     <div><h1>พิมพ์<b>ผิด</b><br>ชีวิตเปลี่ยน</h1><p>เจ๊จิกเป็นไก่ ไม่มีนิ้ว ขอยืมสิบนิ้วของคุณมาพิมพ์สัมผัสแทนหน่อย พิมพ์ถูกชีวิตเจ๊รุ่ง พิมพ์ผิดก็รู้กัน</p>
     <div class="bar"><span id="lt">เลือกบทเรียน</span><div class="tog" role="group" aria-labelledby="lt"><button data-lang="th" aria-pressed="${L === 'th'}">พิมพ์ไทย</button><button data-lang="en" lang="en" aria-pressed="${L === 'en'}">English</button></div></div>
-    <div class="start"><button class="btn" id="go">${isNew() ? 'เริ่มจาก 2 ปุ่ม' : `${count ? 'เล่นต่อ' : 'เริ่ม'}ตอนที่ ${n + 1}`}</button><span class="fj">หรือวางนิ้วชี้บนปุ่มที่มีขีดนูน แล้วกด <kbd id="kf">F</kbd> กับ <kbd id="kj">J</kbd> พร้อมกัน</span></div></div>
+    <div class="start"><button class="btn" id="go">${onward()[0]}</button><span class="fj">หรือวางนิ้วชี้บนปุ่มที่มีขีดนูน แล้วกด <kbd id="kf">F</kbd> กับ <kbd id="kj">J</kbd> พร้อมกัน</span></div></div>
     <div class="hero-art">${heroArt()}</div></div></header>
   <main>${count || save.daily.total ? dailyHTML() : ''}<h2>${L === 'th' ? 'บทเรียนพิมพ์ไทย' : 'บทเรียนพิมพ์อังกฤษ'} ${count ? `(ช่วยไปแล้ว ${count} จาก 9 ตอน)` : '9 ตอน'}</h2><p class="sub">แต่ละตอนสอนปุ่มเพิ่มทีละชุด และจบได้สามแบบตามความแม่นของคุณ พิมพ์เป็นอยู่แล้วจะข้ามไปตอนไหนก็ได้ ${isNew() ? '' : '<button class="lk" id="wm">อุ่นเครื่อง 8 ปุ่มแรก</button>'}</p>
-  <div class="eps">${EPISODES.map((e, i) => { const r = done[i]; return `<button class="ep ${i === n ? 'next' : ''}" data-ep="${i}"><div class="thumb stage" style="${stageStyle(e, r ? [0.05, 0.5, 0.95][r.g] : 0.25)}">${sceneSVG(e.scene)}<span class="tag ${r ? GRADE[r.g][0] : ''}">${r ? `${GRADE[r.g][1]} ${r.acc}%` : 'ตอนที่ ' + (i + 1)}</span></div>
+  <div class="eps">${EPISODES.map((e, i) => { const r = done[i]; return `<button class="ep ${i === n && !r ? 'next' : ''}" data-ep="${i}"><div class="thumb stage" style="${stageStyle(e, r ? [0.05, 0.5, 0.95][r.g] : 0.25)}">${sceneSVG(e.scene)}<span class="tag ${r ? GRADE[r.g][0] : ''}">${r ? `${GRADE[r.g][1]} ${r.acc}%` : 'ตอนที่ ' + (i + 1)}</span></div>
     <div class="in"><h3>${e.title}</h3><p class="${r ? 'res' : ''}">${r ? e.end[r.g][0] : i === 8 ? 'ใช้ทุกปุ่มที่เรียนมา' : 'ปุ่มใหม่'}</p>${r || i === 8 ? '' : `<div class="keys">${newChars(e).slice(0, 12).map((c) => `<i>${esc(show(c))}</i>`).join('')}</div>`}</div></button>`; }).join('')}</div>
   ${s2HTML()}
+  ${chatHTML()}
   ${specialIds().map(specialHTML).join('')}
   ${mineHTML()}
   <div class="extra"><div><h2>ไข่หล่น</h2><p>ไข่ตกจากฟ้า พิมพ์คำบนไข่ให้ทันก่อนกลายเป็นไข่ดาว ใช้เฉพาะปุ่มที่เรียนแล้ว${save.egg[L] ? ` สถิติของคุณคือ ${save.egg[L]} ตัว` : ''}</p><button class="btn alt" id="egg">รับไข่</button></div>
@@ -103,7 +105,7 @@ function renderHome() {
   $$('[data-lang]').forEach((b) => (b.onclick = () => { save.lang = b.dataset.lang; store(); renderHome(); $(`[data-lang=${save.lang}]`).focus(); }));
   $$('[data-ep]').forEach((b) => (b.onclick = () => openEpisode(+b.dataset.ep)));
   $('#daily').onclick = openDaily; $$('[data-sp]').forEach((b) => (b.onclick = () => openSpecial(b.dataset.sp, +b.dataset.ch))); wireCharts(history30()); wireBackup();
-  $('#go').onclick = beginNext; if ($('#wm')) $('#wm').onclick = openWarm; $$('[data-s2]').forEach((b) => (b.onclick = () => openS2(+b.dataset.s2))); $('#goose').onclick = openGoose; $('#argue').onclick = openArgue; wireMine(); $('#egg').onclick = openEggs; if (weak().length) $('#weak').onclick = openWeak;
+  $('#go').onclick = beginNext; if ($('#wm')) $('#wm').onclick = openWarm; $$('[data-s2]').forEach((b) => (b.onclick = () => openS2(+b.dataset.s2))); $$('[data-chat]').forEach((b) => (b.onclick = () => openChat(b.dataset.chat))); $('#goose').onclick = openGoose; $('#argue').onclick = openArgue; wireMine(); $('#egg').onclick = openEggs; if (weak().length) $('#weak').onclick = openWeak;
 }
 function weak() {
   return Object.entries(save.chars[save.lang]).filter(([c, [ok, no]]) => c !== ' ' && no >= 2 && no / (ok + no) > 0.08)
@@ -441,7 +443,7 @@ function closeOverlay() { $('.over')?.remove(); document.activeElement?.blur(); 
 function press(code, shift, alt) {
   const ch = charFrom(code, shift); if (!G || G.over || $('.over') || ch === null) return;
   const k = $(`.k[data-code="${code}"]`); if (k) { k.classList.add('hit'); setTimeout(() => k.classList.remove('hit'), 90); }
-  ({ egg: eggKey, goose: gooseKey, argue: argueKey })[G.mode]?.(code, ch, alt) ?? (G?.mode === 'story' && storyKey(code, ch, alt));
+  ({ egg: eggKey, goose: gooseKey, argue: argueKey, chat: chatKey })[G.mode]?.(code, ch, alt) ?? (G?.mode === 'story' && storyKey(code, ch, alt));
 }
 const held = new Set(), CHORD = { KeyF: '#kf', KeyJ: '#kj', KeyD: '#kd', KeyK: '#kk' }; // two keys together on the home page
 addEventListener('keydown', (e) => {
@@ -464,6 +466,7 @@ addEventListener('keydown', (e) => {
     return;
   }
   if (document.activeElement?.closest?.('.top') && (e.code === 'Space' || e.code === 'Enter')) return;
+  if (G?.mode === 'chat' && !G.over && (e.code === 'Backspace' || /Enter$/.test(e.code))) { e.preventDefault(); if (e.code === 'Backspace') chatDel(); else if (!e.repeat) chatSend(); return; }
   if (charFrom(e.code, e.shiftKey) !== null) { e.preventDefault(); if (!e.repeat) { play.classList.remove('tap'); press(e.code, e.shiftKey, e.key); } }
 });
 addEventListener('keyup', (e) => { if (held.delete(e.code)) $(CHORD[e.code])?.classList.remove('on'); });

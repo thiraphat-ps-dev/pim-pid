@@ -60,5 +60,14 @@ for (const l of ['th', 'en']) {
   const seen = {};
   [...EPISODES.flatMap((e, i) => [...e[l].lines, ...POOL[i][l].l]), ...SEASON2.flatMap((e) => e[l].lines), ...d.exports.DAILY.flatMap((x) => x[l === 'th' ? 3 : 4]), ...Object.values(SPECIALS).filter((S) => S.lang === l).flatMap((S) => S.chapters.flatMap((x) => x.lines))].forEach((t) => { const h = lineHash(t); if (seen[h] && seen[h] !== t) { bad++; console.log('hash clash', t, '/', seen[h]); } seen[h] = t; });
 }
+/* chat: every message and every hidden slip must be typable, short of a rewrite, and different from the rest */
+const h = { exports: {} };
+new Function('module', readFileSync(new URL('./chat.js', import.meta.url), 'utf8'))(h);
+const far = (a, b) => { a = [...a]; b = [...b]; let p = b.map((_, i) => i + 1); p.unshift(0); for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1])); p = q; } return p[b.length]; };
+for (const [id, c] of Object.entries(h.exports.CHATS)) for (const l of ['th', 'en']) {
+  const keys = new Set([' ', ...CHARS[l].base.join(''), ...CHARS[l].shift.join('')]); if (c[l].length !== 6) { bad++; console.log(id, l, 'needs 6'); }
+  c[l].forEach(([, goal, , slips], i) => { const seen = new Set([goal]); for (const t of [goal, ...slips.map((s) => s[0])]) { const x = [...t].filter((k) => !keys.has(k)); if (x.length || t !== t.toLowerCase()) { bad++; console.log(id, l, i, t, 'untypable', x); } }
+    for (const s of slips) { if (seen.has(s[0]) || s.length !== 3) { bad++; console.log(id, l, i, s[0], 'same or incomplete'); } seen.add(s[0]); const d = far(goal, s[0]); if (d > 5) console.log('note: far slip', id, l, i, d, s[0]); } });
+}
 console.log(bad ? bad + ' problems' : 'content ok');
 process.exit(bad ? 1 : 0);
