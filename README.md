@@ -13,6 +13,7 @@ A silly touch-typing course in Thai (Kedmanee) and English (QWERTY). Je Jik is a
 - A short news story every day, the same for everyone, that earns one egg for the tray (one missed day is forgiven)
 - A 30-day speed and accuracy chart, and a map of the keys you know
 - A special about a hen who becomes a programmer: three chapters covering every symbol on the English board
+- Challenge links: a friend types the same lines against your real speed. The score sits in the URL, with no server
 - Egg Drop, an arcade mode that only uses keys you have reached
 - Reads physical key positions, so there is no need to switch the OS keyboard language
 

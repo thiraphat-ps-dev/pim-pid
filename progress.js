@@ -28,7 +28,7 @@ function openDaily() {
     <div class="acts"><button class="btn" data-main>ช่วยเจ๊เลย <kbd>Enter</kbd></button>${L.same ? '' : '<button class="btn alt" id="full" data-key="KeyS">ฉบับเต็ม <kbd>S</kbd></button>'}</div></div>`);
   const go = (lines, full) => () => {
     const warm = shuffle([...new Set([...repairWords(reach(), 4), ...shuffle(wordsUpTo(full ? 8 : reach())).slice(0, 10)])]).slice(0, 10);
-    closeOverlay(); run({ i: -2, e, race: e.race, daily: { day, full }, steps: [['อุ่นนิ้ว', warm.slice(0, 5).join(' ')], ['อุ่นนิ้ว', warm.slice(5).join(' ')], ...lines.map((t) => ['ข่าวจริง', t])].filter((s) => s[1]) });
+    closeOverlay(); run({ i: -2, e, race: e.race, daily: { day, full }, steps: [['อุ่นนิ้ว', warm.slice(0, 5).join(' ')], ['อุ่นนิ้ว', warm.slice(5).join(' ')], ...lines.map((t) => ['ข่าวจริง', t, true])].filter((s) => s[1]) });
   };
   $('[data-main]').onclick = go(L.easy, L.same); if ($('#full')) $('#full').onclick = go(L.full, true);
 }

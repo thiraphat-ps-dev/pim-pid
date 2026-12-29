@@ -42,5 +42,11 @@ c.exports.CODE.forEach((x, n) => {
 });
 const missing = board.filter((k) => !/[a-z0-9]/i.test(k) && !typed.has(k));
 if (missing.length) { bad++; console.log('code never practises', missing.join(' ')); }
+/* challenge links name lines by hash, so two lines may not share one */
+const lineHash = new Function(readFileSync(new URL('./duel.js', import.meta.url), 'utf8').match(/const lineHash = .*/)[0] + '; return lineHash')();
+for (const l of ['th', 'en']) {
+  const seen = {};
+  [...EPISODES.flatMap((e, i) => [...e[l].lines, ...POOL[i][l].l]), ...d.exports.DAILY.flatMap((x) => x[l === 'th' ? 3 : 4]), ...(l === 'en' ? c.exports.CODE.flatMap((x) => x.lines) : [])].forEach((t) => { const h = lineHash(t); if (seen[h] && seen[h] !== t) { bad++; console.log('hash clash', t, '/', seen[h]); } seen[h] = t; });
+}
 console.log(bad ? bad + ' problems' : 'content ok');
 process.exit(bad ? 1 : 0);

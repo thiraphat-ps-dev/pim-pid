@@ -146,6 +146,12 @@ main>.news:not(:first-child){margin:40px 0 0}
 .nk{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.nk .k{--k:42px}
 .warn{background:#fbe48a;border-radius:4px;padding:8px 14px;font-size:15.5px}
 
+/* challenge link */
+.chal{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}.chal label{font-weight:500}.chal .row{display:flex;gap:10px;margin:6px 0;flex-wrap:wrap}.chal .sub{margin:4px 0 0;font-size:15.5px}
+.chal input{font:inherit;min-width:0;flex:1 1 200px;border:3px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink);padding:7px 12px;min-height:48px}
+.chal .link{width:100%;font-size:15px;border-width:1px;min-height:40px}
+.vs{max-width:440px}.vs td,.vs th{padding:5px 16px 5px 0;text-align:left;font-weight:400}.vs th{font-weight:500}.vs b{font-size:22px;font-weight:600}
+
 /* egg drop */
 .stage.yard{background:linear-gradient(var(--wall) 0 82%,var(--ink) 0)}
 .egg{position:absolute;top:0;left:0;z-index:2;background:var(--paper);border-radius:50%/58% 58% 44% 44%;padding:20px 22px 15px;font:500 23px/1.35 var(--read);white-space:nowrap;will-change:transform}
