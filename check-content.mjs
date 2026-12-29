@@ -1,0 +1,29 @@
+// Fails when a lesson line needs a key that its episode has not taught yet.
+import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+const m = { exports: {} };
+new Function('module', readFileSync(new URL('./content.js', import.meta.url), 'utf8'))(m);
+const { ROWS, CHARS, FINGER, EPISODES } = m.exports;
+let bad = 0;
+ROWS.forEach((r, i) => {
+  if (FINGER[i].length !== r.length) { bad++; console.log('finger row', i); }
+  for (const l of ['th', 'en']) for (const s of ['base', 'shift'])
+    if ([...CHARS[l][s][i]].length !== r.length) { bad++; console.log(l, s, i, [...CHARS[l][s][i]].length, r.length); }
+});
+for (const l of ['th', 'en']) {
+  const ok = new Set([' ']);
+  EPISODES.forEach((e, n) => {
+    const fresh = new Set();
+    ROWS.forEach((r, i) => r.forEach((c, j) => {
+      if (e.keys.split(' ').includes(c)) fresh.add([...CHARS[l].base[i]][j]);
+      if (e.keys === 'SHIFT') { ok.add([...CHARS[l].shift[i]][j]); ok.add([...CHARS[l].base[i]][j]); }
+    }));
+    fresh.forEach((c) => ok.add(c));
+    const all = [...e[l].drill, ...e[l].words, ...e[l].lines];
+    for (const t of all) { const x = [...t].filter((c) => !ok.has(c)); if (x.length) { bad++; console.log(l, n + 1, t, '->', x.join(' ')); } }
+    const unused = [...fresh].filter((c) => !all.join('').includes(c));
+    if (unused.length) console.log('note:', l, n + 1, 'never practised:', unused.join(' '));
+  });
+}
+console.log(bad ? bad + ' problems' : 'content ok');
+process.exit(bad ? 1 : 0);

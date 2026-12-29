@@ -1,0 +1,12 @@
+# พิมพ์ผิดชีวิตเปลี่ยน (pim-pid)
+
+A silly touch-typing course in Thai (Kedmanee) and English (QWERTY). Je Jik is a hen with no fingers, so she borrows yours. Type well and her life gets better; type badly and the goose collects his debt.
+
+- 9 episodes, each adding a group of keys, each with three endings based on accuracy (95% / 85%)
+- Typos fall into the scene and stay there
+- Correct keys play a tune, so a steady rhythm is something you can hear
+- Finger performance reviews, plus a drill built from the keys you miss
+- Egg Drop, an arcade mode that only uses keys you have reached
+- Reads physical key positions, so there is no need to switch the OS keyboard language
+
+No build step: open `index.html`. Progress stays in `localStorage`. Lessons live in `content.js`; after editing them run `node check-content.mjs`, which fails if a line needs a key that has not been taught yet.

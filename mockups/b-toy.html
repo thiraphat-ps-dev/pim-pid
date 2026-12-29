@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="th"><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;700&family=Noto+Sans+Thai+Looped:wght@600&display=swap"><title>แนว B ของเล่น 3D</title>
+<style>body{margin:0;overflow:hidden;background:#fff;font-family:Mitr}canvas{display:block}.t{position:fixed;left:0;right:0;bottom:0;height:27vh;background:#fff;text-align:center;font:600 clamp(28px,5vw,64px)/27vh 'Noto Sans Thai Looped'}i{font-style:normal;color:#b5b5c0}u{text-decoration:none;background:#ffd02e;border-radius:10px}</style>
+<div class="t"><i>พี่หนี</i><u>ห</u>นี้ หนี้หนีพี่</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+const V=()=>[innerWidth,innerHeight*.73],r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(Math.min(2,devicePixelRatio));r.setSize(...V());r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.15;document.body.prepend(r.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color('#ffb28f');S.fog=new THREE.Fog('#ffb28f',16,38);
+const cam=new THREE.PerspectiveCamera(28,V()[0]/V()[1],.1,80);cam.position.set(1.5,3.1,14);cam.lookAt(.2,1.75,0);
+S.add(new THREE.HemisphereLight('#ffe9d6','#8a6fa8',1.5));const sun=new THREE.DirectionalLight('#fff0cf',3.2);sun.position.set(6,9,7);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-12,right:12,top:9,bottom:-4});sun.shadow.radius=6;sun.shadow.normalBias=.03;S.add(sun);
+const M=(c,o={})=>new THREE.MeshPhysicalMaterial({color:c,roughness:.5,clearcoat:.25,clearcoatRoughness:.5,...o});
+const add=(p,g,m,x=0,y=0,z=0,s=[1,1,1],rot=[0,0,0])=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.scale.set(...s);o.rotation.set(...rot);o.castShadow=o.receiveShadow=true;p.add(o);return o};
+const sp=new THREE.SphereGeometry(1,40,28),lathe=(pts)=>new THREE.LatheGeometry(new THREE.SplineCurve(pts.map(a=>new THREE.Vector2(...a))).getPoints(50),48);
+const eyes=(p,x,y,z,s,look)=>[-1,1].forEach(k=>{add(p,sp,M('#fff',{roughness:.15}),x,y,z*k,[s,s,s]);add(p,sp,M('#17131f',{roughness:.1}),x+s*.72,y+.02,z*k+look*s*.35+s*.3,[s*.45,s*.5,s*.5])});
+function legs(p,c){return[-1,1].map(k=>{const g=new THREE.Group();g.position.set(0,.62,.3*k);p.add(g);add(g,new THREE.CylinderGeometry(.07,.07,.55),M(c),0,-.27,0);add(g,sp,M(c),.13,-.55,0,[.27,.08,.18]);return g})}
+function hen(){const g=new THREE.Group(),b=new THREE.Group();g.add(b);const w=M('#fffaf2');
+ add(b,lathe([[.01,.45],[.75,.55],[1.08,1.1],[.92,1.7],[.6,2.15],[.56,2.6],[.42,2.95],[.01,3.08]]),w);
+ add(b,lathe([[.77,.56],[1.1,1.1],[1.02,1.5],[.98,1.52]]),M('#ff6f9c'));add(b,new THREE.TorusGeometry(1.0,.07,12,60),M('#fff'),0,1.53,0,[1,1,1],[Math.PI/2,0,0]);
+ for(let i=0;i<34;i++){const a=i*2.4,y=.8+(i%5)*.15,R=[.96,1.05,1.1,1.1,1.08][i%5];add(b,sp,M(i%3?'#fff':'#ffd02e'),Math.cos(a)*R,y,Math.sin(a)*R,[.08,.08,.08])}
+ add(b,new THREE.TorusGeometry(.66,.055,12,60),M('#ffc326',{metalness:.7,roughness:.25}),0,2.03,0,[1,1,1],[Math.PI/2,.12,0]);
+ [[-.22,3.1,.22],[.08,3.24,.27],[.36,3.08,.2]].forEach(([x,y,s])=>add(b,sp,M('#f0323f'),x,y,0,[s,s*1.15,.13]));
+ add(b,new THREE.ConeGeometry(.25,.72,32),M('#ff9f1c'),.83,2.45,0,[1,1,1.1],[0,0,-Math.PI/2]);add(b,sp,M('#f0323f'),.62,2.08,0,[.14,.25,.12]);eyes(b,.36,2.68,.3,.23,.2);
+ [-1,1].forEach(k=>add(b,sp,w,-.15,1.55,1.02*k,[.62,.34,.16],[k*.4,0,.5]));[.2,.55,.9].forEach(a=>add(b,sp,w,-1.05-.1*a,1.35+a*.55,0,[.6,.2,.2],[0,0,-a-.1]));
+ g.legs=legs(g,'#ff9f1c');g.b=b;return g}
+function goose(){const g=new THREE.Group(),b=new THREE.Group();g.add(b);const w=M('#fffdf8'),d=M('#2d2944');add(b,sp,d,0,1.25,0,[1.2,.85,.85]);
+ const c=new THREE.CatmullRomCurve3([[.6,1.4,0],[1.0,2.1,0],[.75,2.8,0],[.95,3.4,0]].map(a=>new THREE.Vector3(...a)));add(b,new THREE.TubeGeometry(c,40,.28,24),w);add(b,sp,w,.98,3.45,0,[.46,.42,.42]);
+ add(b,sp,M('#ff8a1c'),1.6,3.35,0,[.42,.11,.24]);add(b,sp,M('#e5700f'),1.5,3.22,0,[.32,.07,.2]);eyes(b,1.15,3.62,.24,.18,.2);
+ add(b,new THREE.CylinderGeometry(.36,.42,.45,40),d,.9,4.05,0);add(b,new THREE.CylinderGeometry(.72,.72,.07,40),d,.92,3.84,0);add(b,new THREE.CylinderGeometry(.425,.43,.1,40),M('#c8213f'),.9,3.92,0);
+ add(b,new THREE.TorusGeometry(.36,.06,12,40),M('#ffc326',{metalness:.7,roughness:.25}),.92,2,0,[1,1,1],[Math.PI/2,.2,0]);[-1,1].forEach(k=>add(b,sp,M('#3b3558'),-.2,1.45,.82*k,[.8,.38,.14],[0,0,.25]));add(b,new THREE.ConeGeometry(.35,.8,24),w,-1.3,1.5,0,[1,1,.7],[0,0,1.1]);
+ g.legs=legs(g,'#ff8a1c');g.b=b;return g}
+const H=hen(),G=goose();H.position.set(2.1,0,0);G.position.set(-2.6,0,0);H.rotation.y=-.42;G.rotation.y=-.42;H.b.rotation.z=-.16;G.b.rotation.z=-.12;S.add(H,G);
+const flat=M('#6c6a86',{roughness:.95,clearcoat:0});add(S,new THREE.PlaneGeometry(90,9),flat,0,0,1,[1,1,1],[-Math.PI/2,0,0]);add(S,new THREE.BoxGeometry(90,.25,8),M('#e7c9a9',{roughness:.9,clearcoat:0}),0,.1,-7);
+const town=new THREE.Group();S.add(town);for(let i=0;i<16;i++){const x=i*3.5-20,h=3.2+(i*7%4)*.75,c=['#ff7d6b','#ffd166','#5cc4b0','#8f9bf0','#ff9cc0'][i%5];const b=new THREE.Group();b.position.set(x,.2,-6.5);town.add(b);add(b,new THREE.BoxGeometry(3.2,h,2.4),M(c,{roughness:.8}),0,h/2,0);add(b,new THREE.BoxGeometry(2.5,1.5,.1),M('#5a4668'),0,.78,1.2);
+ for(let k=0;k<6;k++)add(b,new THREE.BoxGeometry(.5,.12,.95),M(k%2?'#fff':'#e5352f'),-1.25+k*.5,1.75,1.6,[1,1,1],[.35,0,0]);[-.8,.8].forEach(q=>add(b,new THREE.BoxGeometry(.75,.8,.1),M('#fff2c9'),q,2.55,1.2))}
+const dash=new THREE.Group();S.add(dash);for(let i=0;i<24;i++)add(dash,new THREE.BoxGeometry(1.3,.03,.16),M('#fff'),i*2.6-30,.02,3.2);
+const puffs=[...Array(9)].map((_,i)=>add(S,sp,M('#fff',{roughness:1}),0,0,0));
+function tick(ms){const t=ms/1000;[[H,0],[G,1.4]].forEach(([o,p])=>{const a=t*17+p;o.legs[0].rotation.z=Math.sin(a)*.95;o.legs[1].rotation.z=-Math.sin(a)*.95;o.b.position.y=Math.abs(Math.sin(a))*.13});town.position.x=-(t*3%17.5);dash.position.x=-(t*9%2.6);puffs.forEach((p,i)=>{const u=(t*1.8+i/9)%1;p.position.set(1.4-u*2.4,.15+u*.5,.5+Math.sin(i*5)*.4);p.scale.setScalar(.22*Math.sin(u*Math.PI)+.001)});r.render(S,cam);requestAnimationFrame(tick)}requestAnimationFrame(tick);
+addEventListener('resize',()=>{r.setSize(...V());cam.aspect=V()[0]/V()[1];cam.updateProjectionMatrix()});
+</script></html>

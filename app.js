@@ -1,0 +1,345 @@
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const shuffle = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+/* ---------- save ---------- */
+const KEY = 'pim-pid';
+let save = { lang: 'th', sound: true, board: 'show', done: { th: {}, en: {} }, chars: { th: {}, en: {} }, wpm: { th: 0, en: 0 }, egg: { th: 0, en: 0 } };
+try { save = { ...save, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} };
+
+/* ---------- keyboard model ---------- */
+const KEYS = {}; // lang -> char -> {code, shift, finger}
+for (const lang of ['th', 'en']) {
+  KEYS[lang] = { ' ': { code: 'Space', shift: false, finger: 4 } };
+  ROWS.forEach((row, r) => row.forEach((code, c) => {
+    for (const s of ['shift', 'base']) KEYS[lang][[...CHARS[lang][s][r]][c]] = { code, shift: s === 'shift', finger: FINGER[r][c] };
+  }));
+}
+const MARK = /[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/;
+const show = (ch) => (ch === ' ' ? 'เว้นวรรค' : MARK.test(ch) ? '◌' + ch : ch);
+function charFrom(code, shift) {
+  if (code === 'Space') return ' ';
+  for (let r = 0; r < 4; r++) { const c = ROWS[r].indexOf(code); if (c >= 0) return [...CHARS[save.lang][shift ? 'shift' : 'base'][r]][c]; }
+  return null;
+}
+const seg = window.Intl && Intl.Segmenter ? new Intl.Segmenter('th', { granularity: 'grapheme' }) : null;
+const clusters = (t) => (seg ? [...seg.segment(t)].map((x) => x.segment) : t.match(/[^\u0E31\u0E33-\u0E3A\u0E47-\u0E4E][\u0E31\u0E33-\u0E3A\u0E47-\u0E4E]*/g) || []);
+
+/* ---------- sound: correct keys play the hen's tune, so rhythm is audible ---------- */
+let ac, step = 0;
+const TUNE = [0, 2, 4, 7, 4, 2, 4, 0, 2, 4, 5, 9, 7, 5, 4, 2, 0, 4, 7, 12, 9, 7, 4, 7, 5, 4, 2, 5, 4, 2, 0, 0];
+function tone(f, d, type = 'triangle', v = 0.12, to = f, at = 0) {
+  if (!save.sound) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+    const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + d);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + 0.02);
+  } catch {}
+}
+const snd = {
+  ok() { const n = TUNE[step % 32]; tone(392 * 2 ** (n / 12), 0.17); if (step % 4 === 0) tone(98 * 2 ** ([0, 0, 5, 7][(step >> 3) % 4] / 12), 0.22, 'sine', 0.2); step++; },
+  bad() { tone(620, 0.09, 'sawtooth', 0.07, 1050); tone(1000, 0.2, 'sawtooth', 0.08, 260, 0.08); },
+  cluck() { [0, 0.09, 0.18].forEach((t, i) => tone(420 + i * 40, 0.06, 'square', 0.05, 300, t)); tone(520, 0.24, 'square', 0.06, 860, 0.28); },
+  splat() { tone(300, 0.25, 'sine', 0.2, 60); },
+};
+
+/* ---------- home ---------- */
+const home = $('#home'), play = $('#play');
+const stageStyle = (e, d = 0.15, p = 0.35, r = 0.5) => `--wall:${e.wall};--floor:${e.floor};--d:${d};--p:${p};--r:${r}`;
+const GRADE = [['g', 'ชีวิตดี'], ['m', 'ชีวิตพอทน'], ['b', 'ชีวิตพัง']];
+const nextEp = () => { const i = EPISODES.findIndex((_, i) => !save.done[save.lang][i]); return i < 0 ? 0 : i; };
+const newChars = (e) => {
+  const out = [];
+  if (e.keys === 'SHIFT') return [...new Set([...(e[save.lang].drill.join(''))])].filter((c) => KEYS[save.lang][c]?.shift);
+  e.keys.split(' ').filter(Boolean).forEach((k) => { const c = charFrom(k, false); if ([...e[save.lang].drill, ...e[save.lang].words, ...e[save.lang].lines].join('').includes(c)) out.push(c); });
+  return out;
+};
+function heroArt() {
+  const cols = [0, 1, 2, 3, 3, 5, 5, 6, 7, 8];
+  const rows = [0, 1, 2].map((r) => cols.map((f, c) => `<rect x="${34 + c * 50 + r * 12}" y="${276 + r * 40}" width="44" height="34" rx="8" fill="var(--f${f})"/>`).join('')).join('');
+  return `<svg viewBox="0 0 580 410" aria-hidden="true"><g stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><rect x="14" y="258" width="556" height="190" rx="20" fill="#fff"/>${rows}<g class="hero-hen" transform="translate(262 300) scale(1.6)"><g class="star">${hen()}</g></g></g></svg>`;
+}
+function renderHome() {
+  stop(); play.hidden = true; home.hidden = false; document.body.style.overflow = '';
+  const L = save.lang, n = nextEp(), done = save.done[L], count = Object.keys(done).length;
+  home.innerHTML = `<header class="hero stage" style="--d:0"><div class="hero-in">
+    <div class="bar"><span id="lt">ฝึกพิมพ์ภาษา</span><div class="tog" role="group" aria-labelledby="lt"><button data-lang="th" aria-pressed="${L === 'th'}">ไทย</button><button data-lang="en" aria-pressed="${L === 'en'}">อังกฤษ</button></div></div>
+    <div><h1>พิมพ์<b>ผิด</b><br>ชีวิตเปลี่ยน</h1><p>เจ๊จิกเป็นไก่ ไม่มีนิ้ว ขอยืมสิบนิ้วของคุณมาพิมพ์สัมผัสแทนหน่อย พิมพ์ถูกชีวิตเจ๊รุ่ง พิมพ์ผิดก็รู้กัน</p>
+    <div class="start"><button class="btn" id="go">${count ? 'เล่นต่อ' : 'เริ่ม'}ตอนที่ ${n + 1}</button><span class="fj">หรือวางนิ้วชี้บนปุ่มที่มีขีดนูน แล้วกด <kbd id="kf">F</kbd> กับ <kbd id="kj">J</kbd> พร้อมกัน</span></div></div>
+    <div class="hero-art">${heroArt()}</div></div></header>
+  <main><h2>ชีวิตเจ๊ ${count ? `(ช่วยไปแล้ว ${count} จาก 9 ตอน)` : 'ทั้ง 9 ตอน'}</h2><p class="sub">แต่ละตอนสอนปุ่มเพิ่มทีละชุด และจบได้สามแบบตามความแม่นของคุณ พิมพ์เป็นอยู่แล้วจะข้ามไปตอนไหนก็ได้</p>
+  <div class="eps">${EPISODES.map((e, i) => { const r = done[i]; return `<button class="ep ${i === n ? 'next' : ''}" data-ep="${i}"><div class="thumb stage" style="${stageStyle(e, r ? [0.05, 0.5, 0.95][r.g] : 0.25)}">${sceneSVG(e.scene)}<span class="tag ${r ? GRADE[r.g][0] : ''}">${r ? `${GRADE[r.g][1]} ${r.acc}%` : 'ตอนที่ ' + (i + 1)}</span></div>
+    <div class="in"><h3>${e.title}</h3><p class="${r ? 'res' : ''}">${r ? e.end[r.g][0] : i === 8 ? 'ใช้ทุกปุ่มที่เรียนมา' : 'ปุ่มใหม่'}</p>${r || i === 8 ? '' : `<div class="keys">${newChars(e).slice(0, 12).map((c) => `<i>${esc(show(c))}</i>`).join('')}</div>`}</div></button>`; }).join('')}</div>
+  <div class="extra"><div><h2>ไข่หล่น</h2><p>ไข่ตกจากฟ้า พิมพ์คำบนไข่ให้ทันก่อนกลายเป็นไข่ดาว ใช้เฉพาะปุ่มที่เรียนแล้ว${save.egg[L] ? ` สถิติของคุณคือ ${save.egg[L]} ตัว` : ''}</p><button class="btn alt" id="egg">รับไข่</button></div>
+  <div><h2>ห้องอบรมนิ้ว</h2><p>${weak().length ? `นิ้วพลาดบ่อยที่ ${weak().map((c) => `<b>${esc(show(c))}</b>`).join(' ')} เรียกมาอบรมก่อนประเมินโบนัส` : 'เล่นสักตอนก่อน แล้วเจ๊จะรู้ว่านิ้วไหนแอบอู้'}</p><button class="btn alt" id="weak" ${weak().length ? '' : 'disabled style="opacity:.5;cursor:default"'}>เรียกมาอบรม</button></div></div>
+  <footer>ไม่ต้องเปลี่ยนภาษาแป้นพิมพ์ในเครื่อง เว็บอ่านจากตำแหน่งปุ่มเอง ภาษาไทยใช้ผังเกษมณี สถิติเก็บไว้ในเบราว์เซอร์นี้เท่านั้น</footer></main>`;
+  $$('[data-lang]').forEach((b) => (b.onclick = () => { save.lang = b.dataset.lang; store(); renderHome(); $(`[data-lang=${save.lang}]`).focus(); }));
+  $$('[data-ep]').forEach((b) => (b.onclick = () => openEpisode(+b.dataset.ep)));
+  $('#go').onclick = () => openEpisode(n); $('#egg').onclick = openEggs; if (weak().length) $('#weak').onclick = openWeak;
+}
+function weak() {
+  return Object.entries(save.chars[save.lang]).filter(([c, [ok, no]]) => c !== ' ' && no >= 2 && no / (ok + no) > 0.08)
+    .sort((a, b) => b[1][1] / (b[1][0] + b[1][1]) - a[1][1] / (a[1][0] + a[1][1])).slice(0, 5).map((x) => x[0]);
+}
+
+/* ---------- play shell ---------- */
+let G = null; // current game
+function stop() { if (G) { clearInterval(G.timer); cancelAnimationFrame(G.raf); clearTimeout(G.sayT); } G = null; }
+const face = '<svg viewBox="0 0 40 34"><g fill="none" stroke="#1e1a34" stroke-width="3" stroke-linecap="round"><g class="cl"><path d="M9 14Q13 18 17 14M23 14Q27 18 31 14"/></g><g class="op"><circle cx="13" cy="14" r="5.5" fill="#fff"/><circle cx="27" cy="14" r="5.5" fill="#fff"/><circle cx="13" cy="13" r="1.5" fill="#1e1a34"/><circle cx="27" cy="13" r="1.5" fill="#1e1a34"/><path d="M15 25Q20 30 25 25"/></g><g class="xx"><path d="M9 10L17 18M17 10L9 18M23 10L31 18M31 10L23 18M15 27Q20 22 25 27"/></g></g></svg>';
+function shell(title, ep, scene) {
+  stop(); home.hidden = true; play.hidden = false; scrollTo(0, 0); document.activeElement?.blur();
+  const L = save.lang;
+  const key = (code, r, c) => { const b = [...CHARS[L].base[r]][c], s = [...CHARS[L].shift[r]][c]; const up = L === 'en' && /[a-z]/.test(b);
+    return `<button tabindex="-1" class="k ${code === 'KeyF' || code === 'KeyJ' ? 'home' : ''}" data-code="${code}" style="--c:var(--f${FINGER[r][c]})"><span class="${MARK.test(b) ? 'mk' : ''}">${esc(up ? s : show(b))}</span>${up ? '' : `<small>${esc(show(s))}</small>`}</button>`; };
+  const sh = (side, f) => `<button tabindex="-1" class="k wide" data-code="Shift${side}" style="--c:var(--f${f})">Shift</button>`;
+  play.innerHTML = `<div class="top"><button class="s" id="back">กลับ</button><div class="name">${title}</div><div class="stat" id="sAcc"></div><div class="stat spd" id="sSpd"></div><button class="s" id="bm"></button><button class="s" id="snd"></button></div>
+  <div class="stage" id="stage" style="${stageStyle(ep, 0, 0, 0)}">${scene ? sceneSVG(scene) : ''}<div class="prog"><i></i></div></div>
+  <div class="type"><div class="line" id="line"></div><div class="hint" id="hint"></div></div>
+  <div class="board" data-mode="${save.board}" aria-hidden="true">${ROWS.map((row, r) => `<div class="kr">${r === 3 ? sh('Left', 0) : ''}${row.map((k, c) => key(k, r, c)).join('')}${r === 3 ? sh('Right', 8) : ''}</div>`).join('')}<div class="kr"><button tabindex="-1" class="k space" data-code="Space" style="--c:var(--f4)"></button></div>
+  <div class="crew">${[0, 1, 2, 3, 4, 4, 5, 6, 7, 8].map((f, i) => `<div class="fg ${i === 4 ? 'gap' : ''}" data-f="${f}" data-i="${i}" style="--c:var(--f${f});--h:${[52, 62, 68, 63, 46, 46, 63, 68, 62, 52][i]}px">${face}</div>`).join('')}</div></div>`;
+  $('#back').onclick = renderHome;
+  const lab = () => { $('#bm').textContent = save.board === 'show' ? 'ซ่อนตัวอักษร' : 'แสดงตัวอักษร'; $('#snd').textContent = save.sound ? 'ปิดเสียง' : 'เปิดเสียง'; $('.board').dataset.mode = save.board; };
+  $('#bm').onclick = (e) => { save.board = save.board === 'show' ? 'blank' : 'show'; store(); lab(); hint(G?.want); e.target.blur(); };
+  $('#snd').onclick = (e) => { save.sound = !save.sound; store(); lab(); e.target.blur(); };
+  lab();
+  let tapShift = false;
+  $('.board').onpointerdown = (e) => {
+    const k = e.target.closest('.k'); if (!k) return; e.preventDefault(); play.classList.add('tap');
+    if (k.dataset.code.startsWith('Shift')) { tapShift = !tapShift; k.classList.toggle('hit', tapShift); return; }
+    press(k.dataset.code, tapShift); tapShift = false; $$('.k.wide').forEach((x) => x.classList.remove('hit'));
+  };
+}
+function hint(ch) {
+  $$('.k.next').forEach((k) => k.classList.remove('next')); $$('.fg.up').forEach((k) => k.classList.remove('up'));
+  const h = $('#hint'); if (!h) return;
+  const k = ch && KEYS[save.lang][ch]; if (!k) { h.textContent = ''; return; }
+  $(`.k[data-code="${k.code}"]`)?.classList.add('next');
+  $$(`.fg[data-f="${k.finger}"]`).forEach((f) => f.classList.add('up'));
+  const side = k.finger < 4 ? 'Right' : 'Left';
+  if (k.shift) { $(`.k[data-code=Shift${side}]`).classList.add('next'); $(`.fg[data-f="${side === 'Right' ? 8 : 0}"]`).classList.add('up'); }
+  h.innerHTML = `${k.shift ? `ก้อย${side === 'Right' ? 'ขวา' : 'ซ้าย'}กด Shift ค้าง แล้ว` : ''}ใช้นิ้ว${FINGER_NAMES[k.finger]}กด <b style="background:var(--f${k.finger})">${esc(show(ch))}</b>`;
+}
+function flash(cls, ms) { const s = $('#stage'); if (!s) return; s.classList.remove(cls); void s.offsetWidth; s.classList.add(cls); setTimeout(() => s.classList.remove(cls), ms); }
+function say(t, ms = 2600) { if (!G) return; $('.say')?.remove(); const d = document.createElement('div'); d.className = 'say'; d.textContent = t; $('#stage').append(d); clearTimeout(G.sayT); G.sayT = setTimeout(() => d.remove(), ms); }
+function litter(ch) {
+  const s = $('#stage'); if (!ch || ch === ' ') return; const old = $$('.junk', s); if (old.length > 34) old[0].remove();
+  const j = document.createElement('div'); j.className = 'junk'; j.textContent = show(ch);
+  const h = s.clientHeight; j.style.left = 3 + Math.random() * 92 + '%'; j.style.top = '10%'; s.append(j); void j.offsetWidth;
+  j.style.top = h - 44 - Math.random() * h * 0.1 + 'px'; j.style.transform = `rotate(${Math.random() * 540 - 270}deg)`;
+}
+function tally(ch, ok) {
+  const c = (save.chars[save.lang][ch] ||= [0, 0]); c[ok ? 0 : 1]++; if (c[0] + c[1] > 60) { c[0] *= 0.5; c[1] *= 0.5; }
+  const f = (G.fing[KEYS[save.lang][ch].finger] ||= [0, 0]); f[ok ? 0 : 1]++; G[ok ? 'ok' : 'no']++;
+}
+function clock() { const n = performance.now(); if (G.last) G.ms += Math.min(n - G.last, 3000); G.last = n; }
+const wpm = () => (G.ms > 1500 ? Math.round((G.typed / 5) / (G.ms / 60000)) : 0);
+const acc = () => (G.ok + G.no ? Math.round((G.ok / (G.ok + G.no)) * 100) : 100);
+function stats() { $('#sAcc').textContent = `แม่น ${acc()}%`; $('#sSpd').textContent = `${wpm()} คำ/นาที`; }
+function badKey(code, ch) {
+  snd.bad(); flash('bad', 420); litter(ch);
+  const k = $(`.k[data-code="${code}"]`); if (k) { k.classList.add('bad'); setTimeout(() => k.classList.remove('bad'), 260); }
+  const l = $('#line'); l.classList.remove('shake'); void l.offsetWidth; l.classList.add('shake');
+}
+const fresh = (o) => ({ ok: 0, no: 0, ms: 0, last: 0, typed: 0, fing: {}, streak: 0, danger: 0, ...o });
+
+/* ---------- story mode ---------- */
+function openEpisode(i) {
+  const e = EPISODES[i], c = e[save.lang];
+  shell(`ตอนที่ ${i + 1} ${e.title}`, e, e.scene);
+  const drill = c.drill.map((t) => ['อุ่นนิ้ว', t]), rest = [...c.words.map((t) => ['ซ้อมคำ', t]), ...c.lines.map((t) => ['ของจริง', t])];
+  const nk = newChars(e);
+  overlay(`<div class="in"><h2>${e.title}</h2><p>${e.intro}</p>
+    ${nk.length ? `<div class="nk">${nk.map((x) => `<span class="k" style="--c:var(--f${KEYS[save.lang][x].finger})"><span>${esc(show(x))}</span></span>`).join('')}</div>` : ''}<p class="sub" style="margin-bottom:0">${e.note}</p>
+    ${matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches ? '<p class="warn">บนมือถือแตะแป้นบนจอเล่นได้ แต่ถ้าอยากพิมพ์สัมผัสเป็นจริง ๆ ต้องใช้คีย์บอร์ดจริงนะ</p>' : ''}
+    <div class="acts"><button class="btn" data-main>ช่วยเจ๊เลย (กด Space)</button>${drill.length ? '<button class="btn alt" id="skip">ข้ามอุ่นนิ้ว</button>' : ''}</div></div>`);
+  const go = (steps) => () => { closeOverlay(); run({ i, e, steps, race: e.race }); };
+  $('[data-main]').onclick = go([...drill, ...rest]); if ($('#skip')) $('#skip').onclick = go(rest);
+}
+function openWeak() {
+  const W = weak(), L = save.lang, e = { ...EPISODES[0], title: 'ห้องอบรมนิ้ว' };
+  const words = [...new Set(EPISODES.flatMap((x, i) => (i <= reach() ? [...x[L].drill, ...x[L].words, ...x[L].lines] : [])).join(' ').split(' '))].filter((w) => w.length > 1);
+  const score = (w) => [...w].filter((c) => W.includes(c)).length / w.length;
+  const best = shuffle(words).filter((w) => score(w) > 0).sort((a, b) => score(b) - score(a)).slice(0, 20);
+  if (!best.length) return;
+  shell(e.title, e, 'meeting');
+  const mix = shuffle(best), steps = []; for (let k = 0; k < mix.length; k += 4) steps.push(['อบรม', mix.slice(k, k + 4).join(' ')]);
+  overlay(`<div class="in"><h2>ห้องอบรมนิ้ว</h2><p>วันนี้เน้น ${W.map((c) => esc(show(c))).join(' ')} โดยเฉพาะ เจ๊เป็นวิทยากร ซึ่งแปลว่าเจ๊จะหลับ</p><div class="acts"><button class="btn" data-main>เริ่มอบรม (กด Space)</button></div></div>`);
+  $('[data-main]').onclick = () => { closeOverlay(); run({ i: -1, e, steps }); };
+}
+const reach = () => { const d = Object.keys(save.done[save.lang]).map(Number); return Math.min(8, Math.max(-1, ...d) + 1); };
+function run(o) {
+  G = fresh({ mode: 'story', ...o, si: 0, pos: 0, total: o.steps.reduce((n, s) => n + s[1].length, 0) });
+  G.rival = 0; G.rivalCps = clamp((save.wpm[save.lang] || 14) * 0.9, 8, 90) * 5 / 60;
+  G.timer = setInterval(() => {
+    if (!G || G.over || document.hidden) return;
+    const idle = G.last ? performance.now() - G.last : 0;
+    if (idle > 2500) { setDanger(G.danger + 0.008); if (idle > 6000 && !G.nagged) { G.nagged = true; say(pick(SAY.idle), 3500); } }
+    if (G.race && G.last) { G.rival = Math.min(1, G.rival + (G.rivalCps * 0.1) / G.total); $('#stage').style.setProperty('--r', G.rival); if (G.rival >= 1 && !G.lost) { G.lost = true; say('เฮียเข้าเส้นแล้ว แต่พิมพ์ต่อให้จบ มีศักดิ์ศรีหน่อย', 4000); } }
+  }, 100);
+  loadLine(); stats();
+}
+function setDanger(v) { G.danger = clamp(v, 0, 1); const s = $('#stage'); s.style.setProperty('--d', G.danger.toFixed(3)); s.classList.toggle('woke', G.danger > 0.5); }
+function loadLine() {
+  const [, t] = G.steps[G.si]; G.text = [...t]; G.pos = 0; G.missed = false;
+  let n = 0; G.cl = clusters(t).map((c) => { const s = n; n += [...c].length; return [s, n]; });
+  $('#line').innerHTML = clusters(t).map((c) => (c === ' ' ? '<span class="sp"></span>' : `<span>${esc(c)}</span>`)).join('');
+  G.els = $$('#line span'); paint();
+}
+function paint() {
+  G.want = G.text[G.pos];
+  G.cl.forEach(([a, b], i) => { G.els[i].classList.toggle('done', G.pos >= b); G.els[i].classList.toggle('cur', G.pos >= a && G.pos < b); });
+  hint(G.want);
+  const before = G.steps.slice(0, G.si).reduce((n, s) => n + s[1].length, 0);
+  $('#stage').style.setProperty('--p', ((before + G.pos) / G.total).toFixed(4));
+}
+function storyKey(code, ch, alt) {
+  clock(); G.nagged = false;
+  const want = G.want;
+  if (ch === want || alt === want) {
+    if (!G.missed) { tally(want, true); G.streak++; }
+    G.missed = false; G.typed++; G.pos++; snd.ok(); flash('peck', 90); setDanger(G.danger - 0.012);
+    if (G.streak && G.streak % 30 === 0) { say(pick(SAY.streak)); flash('cheer', 420); }
+    if (G.pos >= G.text.length) {
+      G.si++; snd.cluck(); flash('cheer', 420);
+      if (G.si >= G.steps.length) { paintEnd(); return; }
+      if (G.streak % 30) say(G.steps[G.si][0] !== G.steps[G.si - 1][0] ? `${G.steps[G.si][0]}แล้วนะ ตั้งใจ` : pick(SAY.line), 1800);
+      loadLine();
+    } else paint();
+  } else {
+    if (!G.missed) { tally(want, false); G.missed = true; const i = G.cl.findIndex(([a, b]) => G.pos >= a && G.pos < b); G.els[i].classList.add('oops'); }
+    G.streak = 0; setDanger(G.danger + 0.11); badKey(code, ch);
+    const f = KEYS[save.lang][want].finger; $$(`.fg[data-f="${f}"]`).forEach((x) => { x.classList.add('dz'); setTimeout(() => x.classList.remove('dz'), 380); });
+    if (Math.random() < 0.55 || G.no === 1) say(pick(SAY.miss).replace('{f}', FINGER_NAMES[f]));
+  }
+  stats();
+}
+function reviewRows() {
+  const used = {};
+  const line = (band) => { const left = REVIEW[band].filter((x) => !used[x]); const x = pick(left.length ? left : REVIEW[band]); used[x] = 1; return x; };
+  return Object.entries(G.fing).filter(([, [a, b]]) => a + b >= 3).map(([f, [a, b]]) => [+f, Math.round((a / (a + b)) * 100)]).sort((a, b) => a[1] - b[1]).slice(0, 5)
+    .map(([f, v]) => `<tr><td style="white-space:nowrap"><i class="dot" style="--c:var(--f${f})"></i>${FINGER_NAMES[f]}</td><td>${v}%</td><td>${line(v >= 96 ? 'top' : v >= 85 ? 'mid' : 'low')}</td></tr>`).join('');
+}
+function paintEnd() {
+  G.over = true; clearInterval(G.timer); hint(null); $('#line').textContent = ''; $('.say')?.remove(); stats();
+  $('#stage').style.setProperty('--p', 1);
+  const a = acc(), w = wpm(), L = save.lang; if (w) save.wpm[L] = w;
+  let g = a >= 95 ? 0 : a >= 85 ? 1 : 2;
+  if (G.race) g = G.lost ? 2 : a >= 90 ? 0 : 1;
+  const { i, e } = G, story = i >= 0, old = story && save.done[L][i];
+  if (story && (!old || g < old.g || (g === old.g && a > old.acc))) save.done[L][i] = { g, acc: a, wpm: w };
+  store();
+  const [h, t] = story ? e.end[g] : [['นิ้วสอบผ่าน', 'นิ้วสอบซ่อม', 'นิ้วขอลาออก'][g], 'เจ๊ตื่นมาทันแจกประกาศนียบัตรพอดี ปุ่มที่ยังพลาดบ่อยจะอยู่ในห้องอบรมจนกว่าจะแม่น'];
+  const tip = G.race ? (G.lost ? 'รอบหน้าเฮียจะวิ่งตามความเร็วล่าสุดของคุณ' : '') : g === 0 ? '' : `ตอนจบ${g === 1 ? 'ดีที่สุดต้องแม่น 95%' : 'ที่ดีขึ้นต้องแม่น 85%'} พิมพ์ช้าลงได้ เจ๊ไม่รีบ`;
+  const G0 = G, rows = reviewRows();
+  setTimeout(() => {
+    if (G !== G0) return;
+    overlay(`<div class="thumb stage still ${g === 2 ? 'bad wreck woke' : ''}" style="${stageStyle(e, [0, 0.45, 1][g], g === 2 && e.scene === 'lice' ? 0 : e.scene === 'race' ? 0.96 : 0.9, g === 2 ? 1 : 0.7)}">${sceneSVG(e.scene)}</div><div class="in"><h2>${h}</h2><p>${t}</p>
+      <div class="nums"><div><b>${a}%</b>ถูกตั้งแต่ครั้งแรก</div><div><b>${w}</b>คำต่อนาที</div><div><b>${G.no}</b>ปุ่มที่พลาด</div></div>
+      ${tip ? `<p class="warn">${tip}</p>` : ''}<h3 style="margin-top:12px">ใบประเมินพนักงานนิ้ว</h3><table class="rev">${rows}</table>
+      <div class="acts">${story && i < 8 ? '<button class="btn" id="nx">ตอนต่อไป</button>' : '<button class="btn" id="hm">กลับหน้าแรก</button>'}<button class="btn alt" id="again">เล่นอีกรอบ</button>${weak().length && story ? '<button class="btn alt" id="wk">อบรมนิ้วที่พลาด</button>' : ''}</div></div>`);
+    if ($('#nx')) $('#nx').onclick = () => openEpisode(i + 1); if ($('#hm')) $('#hm').onclick = renderHome;
+    $('#again').onclick = () => (story ? openEpisode(i) : weak().length ? openWeak() : renderHome()); if ($('#wk')) $('#wk').onclick = openWeak;
+  }, 750);
+}
+
+/* ---------- egg drop ---------- */
+const CHICK = `<svg viewBox="0 0 46 44"><g stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 36V42M28 36V42"/><circle cx="22" cy="22" r="16" fill="#ffd84a"/><path d="M37 18L45 22 37 26Z" fill="#ff8a3c"/><circle cx="29" cy="18" r="2" fill="${INK}"/><path d="M10 22Q14 32 22 26" fill="none"/></g></svg>`;
+function openEggs() {
+  const L = save.lang, r = reach(), e = { wall: '#ffd9a0', floor: '#8ac76a' };
+  const pool = [...new Set(EPISODES.slice(0, r + 1).flatMap((x) => [...x[L].words, ...(L === 'en' ? [] : x[L].lines)]).join(' ').split(' '))].filter((w) => w.length > 1 && w.length < 11);
+  shell('ไข่หล่น', e, null); $('#stage').classList.add('yard');
+  overlay(`<div class="in"><h2>ไข่หล่น</h2><p>พิมพ์คำบนไข่ให้จบก่อนถึงพื้น ไข่จะฟักเป็นลูกเจี๊ยบ ถึงพื้นเมื่อไรเป็นไข่ดาว ครบสามฟองปิดครัว</p><p class="sub" style="margin:0">พิมพ์ตัวแรกเพื่อเล็งไข่ กด Esc เพื่อเปลี่ยนฟอง</p><div class="acts"><button class="btn" data-main>รับไข่ (กด Space)</button></div></div>`);
+  $('[data-main]').onclick = () => {
+    closeOverlay(); G = fresh({ mode: 'egg', pool, eggs: [], score: 0, lost: 0, spawn: 0, t: 0, aim: null });
+    let prev = performance.now();
+    const loop = (now) => { if (!G || G.over) return; const dt = Math.min(0.05, (now - prev) / 1000); prev = now; eggTick(dt); if (G && !G.over) G.raf = requestAnimationFrame(loop); };
+    G.raf = requestAnimationFrame(loop); stats();
+  };
+}
+function eggTick(dt) {
+  const s = $('#stage'), H = s.clientHeight; G.t += dt; G.spawn -= dt;
+  const level = G.score / 8;
+  if ((G.spawn <= 0 && G.eggs.length < 6) || !G.eggs.length) {
+    const taken = new Set(G.eggs.map((x) => x.w[0])), opts = G.pool.filter((w) => !taken.has(w[0]));
+    if (opts.length) {
+      const w = pick(opts), el = document.createElement('div'); el.className = 'egg'; el.textContent = w; s.append(el);
+      const W = Math.max(0, s.clientWidth - el.offsetWidth - 16); let x = 8;
+      for (let k = 0; k < 12; k++) { x = 8 + Math.random() * W; if (G.eggs.every((q) => q.y > 90 || Math.abs(q.x - x) > 130)) break; }
+      G.eggs.push({ w, chars: [...w], n: 0, el, x, y: -70, v: (H / (13 - Math.min(8, level * 0.9))) * (0.9 + Math.random() * 0.25) * (w.length > 6 ? 0.75 : 1) });
+      G.spawn = Math.max(1.3, 4 - level * 0.4);
+    }
+  }
+  for (const q of [...G.eggs]) {
+    q.y += q.v * dt; q.el.style.transform = `translate(${q.x}px,${q.y}px) rotate(${Math.sin(G.t * 2 + q.x) * 5}deg)`;
+    if (q.y > H - 78) {
+      G.eggs.splice(G.eggs.indexOf(q), 1); q.el.remove(); if (G.aim === q) G.aim = null; G.lost++; snd.splat();
+      const p = document.createElement('div'); p.className = 'splat'; p.style.left = q.x + 'px'; s.append(p); say(['ไข่ดาวหนึ่ง ใครสั่ง', 'ไข่ดาวสอง ขอข้าวด้วย', 'ปิดครัว'][G.lost - 1] || '');
+      if (G.lost >= 3) return eggEnd();
+    }
+  }
+  eggView();
+}
+function eggView() {
+  const q = G.aim || [...G.eggs].sort((a, b) => b.y - a.y)[0]; const want = q ? q.chars[q.n] : null, id = q ? q.w + q.n + !!G.aim : '';
+  if (id === G.view) return; G.view = id; G.want = want;
+  G.eggs.forEach((x) => x.el.classList.toggle('aim', x === G.aim));
+  $('#line').innerHTML = q ? clusterMark(q) : ''; hint(want);
+  $('#sAcc').textContent = `ลูกเจี๊ยบ ${G.score}`; $('#sSpd').textContent = `ไข่ดาว ${G.lost}/3`;
+}
+function clusterMark(q) { let n = 0; return clusters(q.w).map((c) => { const a = n; n += [...c].length; return `<span class="${q.n >= n ? 'done' : q.n >= a ? 'cur' : ''}">${esc(c)}</span>`; }).join(''); }
+function eggKey(code, ch, alt) {
+  const hit = (q) => q.chars[q.n] === ch || q.chars[q.n] === alt;
+  if (!G.aim) G.aim = [...G.eggs].sort((a, b) => b.y - a.y).find(hit) || null;
+  const q = G.aim; if (!q) { snd.bad(); return; }
+  if (hit(q)) {
+    if (!q.miss) tally(q.chars[q.n], true); q.miss = false; q.n++; snd.ok();
+    if (q.n >= q.chars.length) {
+      G.eggs.splice(G.eggs.indexOf(q), 1); q.el.remove(); G.aim = null; G.score++; snd.cluck();
+      const c = document.createElement('div'); c.className = 'chick'; c.innerHTML = CHICK; c.style.left = clamp(q.x, 4, $('#stage').clientWidth - 48) + 'px'; c.style.animationDelay = -Math.random() + 's'; $('#stage').append(c);
+      const all = $$('.chick'); if (all.length > 24) all[0].remove();
+      if (G.score % 10 === 0) say(`${G.score} ตัวแล้ว ใครจะเลี้ยงล่ะเนี่ย`);
+    }
+  } else { if (!q.miss) tally(q.chars[q.n], false); q.miss = true; badKey(code, ch); }
+  eggView();
+}
+function eggEnd() {
+  G.over = true; hint(null); const L = save.lang, best = G.score > save.egg[L]; if (best) save.egg[L] = G.score; store();
+  overlay(`<div class="in"><h2>${best ? 'สถิติใหม่ ' : ''}${G.score ? `ลูกเจี๊ยบ ${G.score} ตัว` : 'ไม่มีลูกเจี๊ยบ มีแต่ไข่ดาว'}</h2><p>${G.score ? 'ทุกตัวคิดว่าคุณเป็นแม่ และทุกตัวหิว' : 'ร้านตามสั่งของเจ๊ขอบคุณสำหรับวัตถุดิบ'}</p><div class="nums"><div><b>${acc()}%</b>ถูกตั้งแต่ครั้งแรก</div><div><b>${save.egg[L]}</b>สถิติสูงสุด</div></div><div class="acts"><button class="btn" id="again">รับไข่อีกรอบ</button><button class="btn alt" id="hm">กลับหน้าแรก</button></div></div>`);
+  $('#again').onclick = openEggs; $('#hm').onclick = renderHome;
+}
+
+/* ---------- overlay + input ---------- */
+let shownAt = 0;
+function overlay(html) { closeOverlay(); const d = document.createElement('div'); d.className = 'over'; d.innerHTML = `<div class="card" role="dialog" aria-modal="true">${html}</div>`; play.style.position = 'relative'; play.append(d); shownAt = performance.now(); }
+function closeOverlay() { $('.over')?.remove(); document.activeElement?.blur(); }
+function press(code, shift, alt) {
+  const ch = charFrom(code, shift); if (!G || G.over || $('.over') || ch === null) return;
+  const k = $(`.k[data-code="${code}"]`); if (k) { k.classList.add('hit'); setTimeout(() => k.classList.remove('hit'), 90); }
+  (G.mode === 'egg' ? eggKey : storyKey)(code, ch, alt);
+}
+const held = new Set();
+addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!home.hidden) {
+    if (e.code === 'KeyF' || e.code === 'KeyJ') { held.add(e.code); $(e.code === 'KeyF' ? '#kf' : '#kj').classList.add('on'); if (held.size === 2) { held.clear(); openEpisode(nextEp()); } }
+    return;
+  }
+  if (e.key === 'Escape') { if (G?.mode === 'egg' && !G.over && G.aim) { G.aim.n = 0; G.aim = null; eggView(); } else renderHome(); return; }
+  const o = $('.over');
+  if (o) { // space starts; ignore keys still being typed when a result card appears
+    if (e.code === 'Space' && performance.now() - shownAt < 700) e.preventDefault();
+    else if (e.code === 'Space' && !e.repeat && !o.contains(document.activeElement)) { e.preventDefault(); $('[data-main]', o)?.click(); }
+    return;
+  }
+  if (document.activeElement?.closest?.('.top') && (e.code === 'Space' || e.code === 'Enter')) return;
+  if (charFrom(e.code, e.shiftKey) !== null) { e.preventDefault(); if (!e.repeat) { play.classList.remove('tap'); press(e.code, e.shiftKey, e.key); } }
+});
+addEventListener('keyup', (e) => { if (held.delete(e.code)) $(e.code === 'KeyF' ? '#kf' : '#kj')?.classList.remove('on'); });
+addEventListener('blur', () => { held.clear(); $$('kbd.on').forEach((k) => k.classList.remove('on')); });
+renderHome();
