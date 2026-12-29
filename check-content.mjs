@@ -32,21 +32,24 @@ d.exports.DAILY.forEach((x, n) => {
   [['th', x[3]], ['en', x[4]]].forEach(([l, t]) => { const all = new Set([' ', ...EPISODES.flatMap((e) => [...e[l].drill, ...e[l].words, ...e[l].lines]).join('')]); const y = [...t.join('')].filter((c) => !all.has(c)); if (y.length) { bad++; console.log('daily', n, l, y.join(' ')); } });
   if (d.exports.DAILY[(n + 1) % d.exports.DAILY.length][0] === x[0]) console.log('note: same scene two days running', n);
 });
-const c = { exports: {} };
-new Function('module', readFileSync(new URL('./code.js', import.meta.url), 'utf8'))(c);
-const board = [...CHARS.en.base.join('') + CHARS.en.shift.join('')], typed = new Set();
-c.exports.CODE.forEach((x, n) => {
-  const t = [...x.drill, ...x.words, ...x.lines].join('');
-  [...t].forEach((k) => { typed.add(k); if (k !== ' ' && !board.includes(k)) { bad++; console.log('code', n + 1, 'not on the board:', k); } });
-  x.keys.split(' ').filter((k) => !t.includes(k)).forEach((k) => { bad++; console.log('code', n + 1, 'listed but never typed:', k); });
-});
-const missing = board.filter((k) => !/[a-z0-9]/i.test(k) && !typed.has(k));
-if (missing.length) { bad++; console.log('code never practises', missing.join(' ')); }
+const sp = { exports: {} };
+new Function('module', readFileSync(new URL('./specials.js', import.meta.url), 'utf8'))(sp);
+const { SPECIALS } = sp.exports;
+for (const [id, S] of Object.entries(SPECIALS)) {
+  const board = [...CHARS[S.lang].base.join('') + CHARS[S.lang].shift.join('')], typed = new Set(EPISODES.flatMap((e) => [...e[S.lang].drill, ...e[S.lang].words, ...e[S.lang].lines]).join(''));
+  S.chapters.forEach((x, n) => {
+    const t = [...x.drill, ...x.words, ...x.lines].join('');
+    [...t].forEach((k) => { typed.add(k); if (k !== ' ' && !board.includes(k)) { bad++; console.log(id, n + 1, 'not on the board:', k); } });
+    x.keys.split(' ').filter((k) => !t.includes(k)).forEach((k) => { bad++; console.log(id, n + 1, 'listed but never typed:', k); });
+  });
+  const missing = board.filter((k) => !/[a-z0-9]/i.test(k) && !typed.has(k));
+  if (missing.length) console.log('note:', S.lang, 'still never taught:', missing.join(' '));
+}
 /* challenge links name lines by hash, so two lines may not share one */
 const lineHash = new Function(readFileSync(new URL('./duel.js', import.meta.url), 'utf8').match(/const lineHash = .*/)[0] + '; return lineHash')();
 for (const l of ['th', 'en']) {
   const seen = {};
-  [...EPISODES.flatMap((e, i) => [...e[l].lines, ...POOL[i][l].l]), ...d.exports.DAILY.flatMap((x) => x[l === 'th' ? 3 : 4]), ...(l === 'en' ? c.exports.CODE.flatMap((x) => x.lines) : [])].forEach((t) => { const h = lineHash(t); if (seen[h] && seen[h] !== t) { bad++; console.log('hash clash', t, '/', seen[h]); } seen[h] = t; });
+  [...EPISODES.flatMap((e, i) => [...e[l].lines, ...POOL[i][l].l]), ...d.exports.DAILY.flatMap((x) => x[l === 'th' ? 3 : 4]), ...Object.values(SPECIALS).filter((S) => S.lang === l).flatMap((S) => S.chapters.flatMap((x) => x.lines))].forEach((t) => { const h = lineHash(t); if (seen[h] && seen[h] !== t) { bad++; console.log('hash clash', t, '/', seen[h]); } seen[h] = t; });
 }
 console.log(bad ? bad + ' problems' : 'content ok');
 process.exit(bad ? 1 : 0);

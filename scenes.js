@@ -137,6 +137,14 @@ const SCENES = {
     ${rect(520, 214, 176, 16, INK, 3)}${rect(536, 226, 16, 40, INK)}${rect(664, 226, 16, 40, INK)}<path d="M560 160L574 210H650V202H586L574 160Z" fill="${PAPER}"/>
     ${hen({ x: 722, y: 290, h: 164, leg: 0.26 })}`,
 
+  office: () => `${skyline([['๑', -160, 190], ['๒', 20, 190], ['๓', 420, 170], ['๙', 880, 190]])}
+    ${rect(60, 16, 300, 62, INK, 6)}${words(tr('เรียกคิวที่ ๕', 'now serving 5'), 210, 58, 32, YOLK)}
+    ${actor(tr('จ', 'c'), { x: 130, y: 250, h: 140, fill: PAPER, leg: 0, cls: 'clerk', specs: true, beak: YOLK })}
+    ${rect(60, 196, 390, 66, INK, 4)}${rect(84, 212, 96, 34, PAPER, 3)}${words(tr('ช่อง ๓', 'desk 3'), 132, 237, 21)}
+    ${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<g class="sheet" style="--i:${i}">${rect(318 + (i % 3) * 5, 182 - i * 15, 104, 13, i % 3 === 1 ? RED : PAPER, 2)}</g>`).join('')}
+    <g class="lunch">${rect(226, 150, 176, 58, RED, 4)}${words(tr('พักเที่ยง', 'LUNCH'), 314, 190, 32, PAPER)}</g>
+    <g class="queue">${hen({ x: 500, y: 290, h: 160, leg: 0.28 })}${actor(tr('ย', 'n'), { x: 720, y: 288, h: 118, fill: PAPER, hat: 'bun', specs: true, cls: 'asleep' })}${actor(tr('ต', 'r'), { x: 860, y: 288, h: 126, fill: RED, hat: 'comb', legs: YOLK, beak: YOLK, brow: 'mad' })}</g>`,
+
   race: () => `<g class="crowd">${[...tr('ขคงชดตถทนบปผพฟมยรลวสห', 'abcdefijklmnopqstuvwx')].map((c, i) => `<g style="animation-delay:-${(i * 0.37) % 1}s">${L(c, -250 + i * 70, 150, 50, T)}<circle cx="${-236 + i * 70}" cy="112" r="6" fill="${PAPER}"/><circle cx="${-235 + i * 70}" cy="112" r="2.6" fill="${INK}"/></g>`).join('')}</g>
     ${rect(-900, 150, 2800, 14, PAPER)}<path d="M-900 262H1900" stroke="var(--wall)" stroke-width="6" stroke-dasharray="40 40"/>
     ${rect(96, 40, 10, 270, INK)}${[0, 1, 2, 3, 4, 5].map((i) => rect(6 + (i % 3) * 30, 40 + Math.floor(i / 3) * 28, 30, 28, i % 2 ? INK : PAPER)).join('')}
