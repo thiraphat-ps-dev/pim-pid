@@ -14,7 +14,7 @@ let save = { lang: 'th', sound: true, board: 'auto', done: { th: {}, en: {} }, c
 try { save = { ...save, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
 if (!save.v) { save.v = 2; if (save.board === 'show') save.board = 'auto'; } // keys now fade as they are learnt
 save.seen = save.seen || { th: {}, en: {} };
-for (const k of ['s2', 'more', 'part', 'dance']) save[k] = save[k] || { th: {}, en: {} };
+for (const k of ['s2', 'more', 'part', 'dance', 'unit']) save[k] = save[k] || { th: {}, en: {} };
 for (const k of ['warm', 'goose', 'argue']) save[k] = save[k] || { th: 0, en: 0 };
 save.chat = save.chat || {}; for (const l of ['th', 'en']) save.chat[l] = { slips: [], end: {}, ...save.chat[l] };
 save.aid ??= Object.keys(save.done.th).length + Object.keys(save.done.en).length < 3; // people who already play keep the board they know
@@ -88,7 +88,8 @@ function renderHome() {
     <div class="bar"><span id="lt">เลือกบทเรียน</span><div class="tog" role="group" aria-labelledby="lt"><button data-lang="th" aria-pressed="${L === 'th'}">พิมพ์ไทย</button><button data-lang="en" lang="en" aria-pressed="${L === 'en'}">English</button></div></div>
     <div class="start"><button class="btn" id="go">${onward()[0]}</button><span class="fj">หรือวางนิ้วชี้บนปุ่มที่มีขีดนูน แล้วกด <kbd id="kf">F</kbd> กับ <kbd id="kj">J</kbd> พร้อมกัน</span></div></div>
     <div class="hero-art">${heroArt()}</div></div></header>
-  <main>${count || save.daily.total ? dailyHTML() + danceHTML() : ''}<h2${count || save.daily.total ? ' class="gap"' : ''}>ซีซัน 1 เจ๊จิกหัดพิมพ์${L === 'th' ? 'ไทย' : 'อังกฤษ'} ${((n) => (n ? `(ผ่านแล้ว ${n} จาก ${FIRST + MORE.length} ตอน)` : `${FIRST + MORE.length} ตอน`))(count + Object.keys(save.more[L]).length)}</h2><p class="sub">เริ่มตรงนี้ ตอนที่ 1 ถึง 9 สอนปุ่มเพิ่มทีละชุด และจบได้สามแบบตามความแม่นของคุณ พิมพ์เป็นอยู่แล้วจะข้ามไปตอนไหนก็ได้ ${isNew() ? '' : '<button class="lk" id="wm">อุ่นเครื่อง 8 ปุ่มแรก</button>'}</p>
+  <main>${count || save.daily.total ? dailyHTML() + danceHTML() : ''}<h2${count || save.daily.total ? ' class="gap"' : ''}>ซีซัน 1 เจ๊จิกหัดพิมพ์${L === 'th' ? 'ไทย' : 'อังกฤษ'} ${((n) => (n ? `(ผ่านแล้ว ${n} จาก ${FIRST + MORE.length} ตอน)` : `${FIRST + MORE.length} ตอน`))(count + Object.keys(save.more[L]).length)}</h2><p class="sub">เริ่มตรงนี้ เรียนปุ่มใหม่ทีละคู่ แล้วเอาไปช่วยเจ๊ในแต่ละตอน ซึ่งจบได้สามแบบตามความแม่นของคุณ พิมพ์เป็นอยู่แล้วจะข้ามไปตอนไหนก็ได้ ${isNew() ? '' : '<button class="lk" id="wm">อุ่นเครื่อง 8 ปุ่มแรก</button>'}</p>
+  ${unitsHTML()}<h3 class="half">ตอนที่ 1 ถึง 9 เอาปุ่มไปใช้จริง</h3>
   <div class="eps">${EPISODES.map((e, i) => { const r = done[i]; return `<button class="ep ${i === n && !r ? 'next' : ''}" data-ep="${i}"><div class="thumb stage" style="${stageStyle(e, r ? [0.05, 0.5, 0.95][r.g] : 0.25)}">${sceneSVG(e.scene)}<span class="tag ${r ? GRADE[r.g][0] : ''}">${r ? `${GRADE[r.g][1]} ${r.acc}%` : 'ตอนที่ ' + (i + 1)}</span></div>
     <div class="in"><h3>${e.title}</h3><p class="${r ? 'res' : ''}">${r ? e.end[r.g][0] : i === 8 ? 'ใช้ทุกปุ่มที่เรียนมา' : 'ปุ่มใหม่'}</p>${r || i === 8 ? '' : `<div class="keys">${newChars(e).slice(0, 12).map((c) => `<i>${esc(show(c))}</i>`).join('')}</div>`}</div></button>`; }).join('')}</div>
   ${moreHTML()}
@@ -106,7 +107,7 @@ function renderHome() {
   $$('[data-lang]').forEach((b) => (b.onclick = () => { save.lang = b.dataset.lang; store(); renderHome(); $(`[data-lang=${save.lang}]`).focus(); }));
   $$('[data-ep]').forEach((b) => (b.onclick = () => openEpisode(+b.dataset.ep)));
   $('#daily').onclick = openDaily; $$('[data-sp]').forEach((b) => (b.onclick = () => openSpecial(b.dataset.sp, +b.dataset.ch))); wireCharts(history30()); wireBackup();
-  $('#go').onclick = beginNext; if ($('#wm')) $('#wm').onclick = openWarm; $$('[data-song]').forEach((b) => (b.onclick = () => openDance(+b.dataset.song))); $$('[data-more]').forEach((b) => (b.onclick = () => openMore(+b.dataset.more))); $$('[data-s2]').forEach((b) => (b.onclick = () => openS2(+b.dataset.s2))); $$('[data-chat]').forEach((b) => (b.onclick = () => openChat(b.dataset.chat))); $('#goose').onclick = openGoose; $('#argue').onclick = openArgue; wireMine(); $('#egg').onclick = openEggs; if (weak().length) $('#weak').onclick = openWeak;
+  $('#go').onclick = beginNext; if ($('#wm')) $('#wm').onclick = openWarm; $$('[data-unit]').forEach((b) => (b.onclick = () => openUnit(units()[+b.dataset.unit]))); $$('[data-song]').forEach((b) => (b.onclick = () => openDance(+b.dataset.song))); $$('[data-more]').forEach((b) => (b.onclick = () => openMore(+b.dataset.more))); $$('[data-s2]').forEach((b) => (b.onclick = () => openS2(+b.dataset.s2))); $$('[data-chat]').forEach((b) => (b.onclick = () => openChat(b.dataset.chat))); $('#goose').onclick = openGoose; $('#argue').onclick = openArgue; wireMine(); $('#egg').onclick = openEggs; if (weak().length) $('#weak').onclick = openWeak;
 }
 function weak() {
   return Object.entries(save.chars[save.lang]).filter(([c, [ok, no]]) => c !== ' ' && no >= 2 && no / (ok + no) > 0.08)
@@ -175,6 +176,7 @@ function litter(ch) {
 function tally(ch, ok) {
   const c = (save.chars[save.lang][ch] ||= [0, 0]); c[ok ? 0 : 1]++; if (c[0] + c[1] > 60) { c[0] *= 0.5; c[1] *= 0.5; }
   const f = (G.fing[KEYS[save.lang][ch].finger] ||= [0, 0]); f[ok ? 0 : 1]++; G[ok ? 'ok' : 'no']++;
+  if (G.per && G.steps[G.si][2]) (G.per[ch] ||= [0, 0])[ok ? 0 : 1]++; // key lessons grade the exam lines only
 }
 function clock() {
   const n = performance.now(), d = G.last ? Math.min(n - G.last, 3000) : 0; G.ms += d; G.last = n;
@@ -255,8 +257,10 @@ function openEpisode(i) {
   const nk = newChars(e);
   overlay(`<div class="in"><h2>${e.title}</h2><p>${e.intro}</p>
     ${nk.length ? `<div class="nk">${nk.map((x) => `<span class="k" style="--c:var(--f${KEYS[save.lang][x].finger})"><span>${esc(show(x))}</span></span>`).join('')}</div>` : ''}<p class="sub" style="margin-bottom:0">${e.note}</p>
+    ${nextUnit(i) ? `<p class="warn">ปุ่มของตอนนี้ยังไม่ได้เรียนพื้นฐาน ถ้ายังไม่คล่อง <button class="lk" id="learn" data-key="KeyL">เรียนทีละปุ่มก่อน <kbd>L</kbd></button></p>` : ''}
     ${TOUCH ? '<p class="warn">บนมือถือแตะแป้นบนจอเล่นได้ แต่ถ้าอยากพิมพ์สัมผัสเป็นจริง ๆ ต้องใช้คีย์บอร์ดจริงนะ</p>' : ''}
     <div class="acts"><button class="btn" data-main>${at ? `เล่นต่อช่วงที่ ${at + 1} จาก ${parts.length}` : 'ช่วยเจ๊เลย'} <kbd>Enter</kbd></button>${at ? '<button class="btn alt" id="over" data-key="KeyR">เริ่มใหม่ตั้งแต่ต้น <kbd>R</kbd></button>' : ''}${drill.length ? `<button class="btn alt" id="skip" data-key="KeyS">${parts.length > 1 ? 'ไปบรรทัดจริงเลย' : 'ข้ามอุ่นนิ้ว'} <kbd>S</kbd></button>` : ''}</div>${parts.length > 1 && !at ? `<p class="sub" style="margin:10px 0 0">แบ่งเป็น ${parts.length} ช่วงสั้น ๆ พักระหว่างทางได้ แล้วกลับมาเล่นต่อ</p>` : ''}</div>`);
+  if ($('#learn')) $('#learn').onclick = () => openUnit(nextUnit(i));
   const go = (o) => () => { closeOverlay(); run({ i, e, race: e.race, lines: lesson.lines, ...o }); };
   $('[data-main]').onclick = go(joinParts(parts, at)); if ($('#over')) $('#over').onclick = go(joinParts(parts, 0)); if ($('#skip')) $('#skip').onclick = go({ steps: rest });
 }
@@ -317,7 +321,7 @@ function storyKey(code, ch, alt) {
 /* true when the run is over */
 function nextLine(skipped) {
   G.si++; if (!skipped) { snd.cluck(); flash('cheer', 420); }
-  if (G.si >= G.steps.length) { (G.duel ? duelEnd : paintEnd)(); return true; }
+  if (G.si >= G.steps.length) { (G.duel ? duelEnd : G.unit ? unitEnd : paintEnd)(); return true; }
   if (G.breaks?.[G.si] && !skipped) { restCard(); return false; }
   if (!skipped && G.streak % 30) say(G.steps[G.si][0] !== G.steps[G.si - 1][0] ? `${G.steps[G.si][0]}แล้วนะ ตั้งใจ` : pick(SAY.line), 1800);
   loadLine(); return false;
@@ -357,9 +361,9 @@ function paintEnd() {
   const s2Next = !save.s2[L][nextS2()] ? ['ขึ้นซีซัน 2', () => openS2(nextS2())] : !save[mine][0] ? [`ตอนพิเศษ ${SPECIALS[mine].name}`, () => openSpecial(mine, 0)] : null;
   const next = special ? (special.k < S.chapters.length - 1 ? ['ตอนต่อไป', () => openSpecial(special.id, special.k + 1)] : null)
     : s2 ? (G.s2 < SEASON2.length - 1 ? ((k) => ['ตอนต่อไป', () => openS2(k)])(G.s2 + 1) : null)
-    : story ? (i < 8 ? ['ตอนต่อไป', () => openEpisode(i + 1)] : nextMore() >= 0 ? ((k) => [`ไปตอนที่ ${k + 1 + FIRST}`, () => openMore(k)])(nextMore()) : s2Next)
+    : story ? (i < 8 ? (save.aid && nextUnit(i + 1) && !save.done[L][i + 1] ? ['ปุ่มใหม่ของตอนต่อไป', () => openUnit(nextUnit(i + 1))] : ['ตอนต่อไป', () => openEpisode(i + 1)]) : nextMore() >= 0 ? ((k) => [`ไปตอนที่ ${k + 1 + FIRST}`, () => openMore(k)])(nextMore()) : s2Next)
     : mo ? (G.mo < MORE.length - 1 ? ((k) => ['ตอนต่อไป', () => openMore(k)])(G.mo + 1) : s2Next)
-      : left && !courseLang ? [`เรียนตอนที่ ${nextEp() + 1}`, () => openEpisode(nextEp())] : null; // after a drill, carry on with the course
+      : left && !courseLang ? onward() : null; // after a drill, carry on with the course
   const replay = () => (G0.again ? G0.again() : s2 ? openS2(G0.s2) : mo ? openMore(G0.mo) : special ? openSpecial(special.id, special.k) : day ? openDaily() : story ? openEpisode(i) : weak().length ? openWeak() : renderHome());
   if (G.cut) return cutEnd(next, replay);
   setTimeout(() => {

@@ -11,6 +11,7 @@ A silly touch-typing course in Thai (Kedmanee) and English (QWERTY). Je Jik is a
 - Replays draw fresh lines from a pool, favouring the keys you miss, and add a short repair line
 - Labels fade off the on-screen keys as you learn them
 - Runs from the keyboard: F+J to start, Enter to go on, R to replay, T for the drill
+- **Key by key.** Before each episode, its new keys are taught two at a time: see the reach, press it home and back, swap, mix with older keys, type words, then an exam graded on those keys alone. A failed exam repeats only the keys that went wrong. Every character on both boards has a lesson, rare Thai ones included, and any key can be opened from the map on the front page (`keys.js`)
 - Episodes 10 to 18 train one skill each: common words, row jumps, little fingers, one hand at a time, clusters, tones, numbers, Shift, and a blackout with no labels on the board (`more.js`)
 - **Dance floor.** Finish the word, then hit Space as the ball reaches the gate on the fourth beat: PERFECT, GREAT, COOL, BAD or MISS. Three original songs (mor lam, disco, cha-cha) are played live with Web Audio, words follow your own speed, and the goose dances against you (`dance.js`)
 - Season 2: six longer stories (a live stream with two viewers, a ghost next door, the moon). The best ending needs your own recent speed too

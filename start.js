@@ -26,13 +26,13 @@ function openWarm() {
     <div class="nk">${['KeyF', 'KeyJ'].map((c) => { const x = charFrom(c, false); return `<span class="k home" style="--c:var(--f${KEYS[save.lang][x].finger})"><span>${esc(show(x))}</span></span>`; }).join('')}</div>
     <div class="acts"><button class="btn" data-main>เริ่มเลย <kbd>Enter</kbd></button><button class="btn alt" id="jump" data-key="KeyS">พิมพ์เป็นอยู่แล้ว ไปตอนที่ 1 <kbd>S</kbd></button></div></div>`);
   $('[data-main]').onclick = () => { closeOverlay(); run({ i: -5, e, warm: true, ends: WARM_END, again: openWarm, steps: WARMUP[save.lang].map(([t, n]) => ['อุ่นเครื่อง', t, false, n]) }); };
-  $('#jump').onclick = () => openEpisode(0);
+  $('#jump').onclick = () => { save.aid = false; store(); openEpisode(0); };
 }
 
 /* ---------- parts ---------- */
 /* new keys two at a time, from the index fingers outwards, with real words as soon as there are any */
 function keyParts(i) {
-  const e = EPISODES[i], codes = e.keys.split(' '), n = codes.length, L = save.lang; if (n < 4 || (i === 0 && save.warm[L])) return [];
+  const e = EPISODES[i], codes = e.keys.split(' '), n = codes.length, L = save.lang; if (n < 4 || (i === 0 && save.warm[L]) || !nextUnit(i)) return [];
   const fresh = newChars(e), pairs = []; for (let k = 0; k < Math.floor(n / 2); k++) pairs.push([codes[n / 2 - 1 - k], codes[n / 2 + k]]);
   const size = n > 8 ? 2 : 1, met = new Set(EPISODES.slice(0, i).flatMap((x) => x.keys.split(' ')).map((c) => charFrom(c, false))), base = i ? 'ก' : 'ด', parts = [];
   const unit = (c) => (MARK.test(c) || c === 'ำ' ? base + c : c);

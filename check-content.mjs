@@ -73,6 +73,10 @@ for (const [id, c] of Object.entries(h.exports.CHATS)) for (const l of ['th', 'e
   c[l].forEach(([, goal, , slips], i) => { const seen = new Set([goal]); for (const t of [goal, ...slips.map((s) => s[0])]) { const x = [...t].filter((k) => !keys.has(k)); if (x.length || t !== t.toLowerCase()) { bad++; console.log(id, l, i, t, 'untypable', x); } }
     for (const s of slips) { if (seen.has(s[0]) || s.length !== 3) { bad++; console.log(id, l, i, s[0], 'same or incomplete'); } seen.add(s[0]); const d = far(goal, s[0]); if (d > 5) console.log('note: far slip', id, l, i, d, s[0]); } });
 }
+/* key lessons: every character on the board has a unit, once, in an order that matches the episodes */
+const K = new Function(readFileSync(new URL('./keys.js', import.meta.url), 'utf8').split('/* ---------- material')[0].replace('L = save.lang', 'L') + '; return { units, NOT_YET }');
+globalThis.ROWS = ROWS; globalThis.CHARS = CHARS; globalThis.EPISODES = EPISODES; const { units } = K();
+for (const l of ['th', 'en']) { const got = units(l).flatMap((u) => u.chars), board = [...new Set([...CHARS[l].base.join(''), ...CHARS[l].shift.join('')])]; if (new Set(got).size !== got.length || new Set(units(l).map((u) => u.id)).size !== units(l).length) { bad++; console.log(l, 'a key is taught twice', got.filter((c, i) => got.indexOf(c) !== i).join(' ')); } const x = got.filter((c) => !board.includes(c)); if (x.length) { bad++; console.log(l, 'not on the board', x.join(' ')); } console.log(l, units(l).length, 'units, no unit for:', board.filter((c) => !got.includes(c)).join(' ')); }
 /* songs: every pattern is one bar of 16th notes */
 const { SONGS } = new Function(readFileSync(new URL('./dance.js', import.meta.url), 'utf8').split('/* room:')[0] + '; return { SONGS }')();
 for (const s of SONGS) { if (s.lead.length !== 8 || s.chords.length !== 8 || s.bars % 4) { bad++; console.log(s.id, 'shape'); } [s.kick, s.snare, s.hat, s.bass, s.stab, ...s.lead].forEach((x, i) => { if (x.length !== 16) { bad++; console.log(s.id, 'pattern', i, x.length); } }); }
